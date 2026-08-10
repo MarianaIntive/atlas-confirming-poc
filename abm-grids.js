@@ -169,7 +169,8 @@ function buildParticipantActionButtons(p) {
         : (p.estado || 'Pendiente de Autorización');
     const isPendingAuth = enteEstado === 'Pendiente de Autorización';
     const buttons = [];
-    buttons.push(`<button type="button" class="btn-icon-action btn-icon-action--view" onclick="openAbmViewModal(${p.id})" title="Ver detalle" aria-label="Ver detalle"><i class="ph ph-eye"></i></button>`);
+    // POC: Ver detalle de EGP/Proveedor se movió a la pantalla «Mi Perfil» (menú lateral).
+    // buttons.push(`<button type="button" class="btn-icon-action btn-icon-action--view" onclick="openAbmViewModal(${p.id})" title="Ver detalle" aria-label="Ver detalle"><i class="ph ph-eye"></i></button>`);
     if (typeof canAuthorizeAbmEntes === 'function' && canAuthorizeAbmEntes() && isPendingAuth) {
         buttons.push(`<button type="button" class="btn-abm-manage" onclick="openEnteAuthModal(${p.id})" title="Gestionar autorización" aria-label="Gestionar autorización">Gestionar</button>`);
     }
@@ -280,18 +281,9 @@ function openAbmDetailModal(title, bodyHtml) {
     openModal('abm-detail-modal');
 }
 
-function openAbmViewModal(participantId) {
-    const p = participants.find(x => x.id === participantId);
-    if (!p) return;
-    if (p.tipo === 'EGP' && !canViewEgpGrid()) {
-        showCustomAlert('Su perfil no tiene permiso para ver detalle de EGP.', 'Acción no disponible');
-        return;
-    }
-    if (p.tipo === 'Proveedor' && !canViewProveedorGrid()) {
-        showCustomAlert('Su perfil no tiene permiso para ver detalle de Proveedor.', 'Acción no disponible');
-        return;
-    }
-
+/** HTML de detalle de EGP/Proveedor (misma lógica que el antiguo pop-up Ver detalle). */
+function buildParticipantDetailHtml(p) {
+    if (!p) return '';
     const viz = getAbmVisualizationDefaults(p);
     const tipoLabel = p.tipo === 'EGP' ? 'Empresa Gran Pagador (EGP)' : 'Proveedor';
     const authEstado = typeof getParticipantEstadoLabel === 'function'
@@ -357,8 +349,21 @@ function openAbmViewModal(participantId) {
         <p class="abm-panel-caption">Relaciones del ente según RUC <strong>${p.ruc}</strong> en la plataforma.</p>
         ${renderEnteRelationsPanel(relations)}
     `;
+    return body;
+}
 
-    openAbmDetailModal(`Ver detalle — ${p.razon}`, body);
+function openAbmViewModal(participantId) {
+    const p = participants.find(x => x.id === participantId);
+    if (!p) return;
+    if (p.tipo === 'EGP' && !canViewEgpGrid()) {
+        showCustomAlert('Su perfil no tiene permiso para ver detalle de EGP.', 'Acción no disponible');
+        return;
+    }
+    if (p.tipo === 'Proveedor' && !canViewProveedorGrid()) {
+        showCustomAlert('Su perfil no tiene permiso para ver detalle de Proveedor.', 'Acción no disponible');
+        return;
+    }
+    openAbmDetailModal(`Ver detalle — ${p.razon}`, buildParticipantDetailHtml(p));
 }
 
 function openUserDetailModal(userId) {

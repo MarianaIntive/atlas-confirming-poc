@@ -1060,6 +1060,24 @@ function getLoggedProfileViewModel() {
 }
 
 function openMyProfileModal() {
+    navigateToMiPerfil();
+}
+
+/** Ente cuyo detalle se muestra en Mi Perfil según dominio de sesión. */
+function resolveMiPerfilEnte() {
+    const session = getLoggedSession();
+    if (session.dominio === 'EGP' || session.dominio === 'Proveedor') {
+        const linkedUser = session.abmUserId ? abmUsers.find(u => u.id === session.abmUserId) : null;
+        const ente = linkedUser ? getUserAssociatedEnte(linkedUser) : null;
+        if (ente && ente.tipo === session.dominio) return ente;
+        if (ente) return ente;
+        return null;
+    }
+    // Banco ADMIN (y resto Banco): detalle del EGP/Proveedor del filtro global
+    return getSelectedOperatingEntity();
+}
+
+function fillMiPerfilUserFields() {
     const profile = getLoggedProfileViewModel();
     const setVal = (id, value) => {
         const el = document.getElementById(id);
@@ -1074,7 +1092,60 @@ function openMyProfileModal() {
     setVal('profile-dominio', profile.dominio);
     setVal('profile-rol', profile.rol);
     setVal('profile-ente', profile.ente);
-    openModal('my-profile-modal');
+}
+
+function renderMiPerfilView() {
+    fillMiPerfilUserFields();
+    const detailEl = document.getElementById('mi-perfil-ente-detail');
+    const captionEl = document.getElementById('mi-perfil-ente-caption');
+    if (!detailEl) return;
+
+    const session = getLoggedSession();
+    const ente = resolveMiPerfilEnte();
+
+    if (session.dominio === 'EGP' || session.dominio === 'Proveedor') {
+        if (captionEl) {
+            captionEl.textContent = `Detalle de su ${session.dominio} asociado (misma información que el antiguo Ver detalle del ABM).`;
+        }
+        if (!ente) {
+            detailEl.innerHTML = '<div class="table-empty">No hay un EGP/Proveedor asociado a su usuario.</div>';
+            return;
+        }
+        detailEl.innerHTML = typeof buildParticipantDetailHtml === 'function'
+            ? buildParticipantDetailHtml(ente)
+            : '';
+        return;
+    }
+
+    // Banco
+    if (captionEl) {
+        captionEl.textContent = 'Detalle del EGP o Proveedor seleccionado en «Estás operando para el ente».';
+    }
+    if (!ente) {
+        detailEl.innerHTML = '<div class="table-empty">Seleccione un EGP o Proveedor en el filtro global «Estás operando para el ente» para ver su detalle.</div>';
+        return;
+    }
+    if (ente.tipo !== 'EGP' && ente.tipo !== 'Proveedor') {
+        detailEl.innerHTML = '<div class="table-empty">El ente seleccionado no es un EGP ni un Proveedor.</div>';
+        return;
+    }
+    detailEl.innerHTML = typeof buildParticipantDetailHtml === 'function'
+        ? buildParticipantDetailHtml(ente)
+        : '';
+}
+
+function navigateToMiPerfil() {
+    const item = document.querySelector('.sidebar-nav .nav-item[data-target="mi-perfil-view"]');
+    if (item) {
+        item.click();
+        return;
+    }
+    document.querySelectorAll('.sidebar-nav .nav-item[data-target]').forEach(nav => nav.classList.remove('active'));
+    document.querySelectorAll('.page-view').forEach(view => view.classList.remove('active'));
+    document.getElementById('mi-perfil-view')?.classList.add('active');
+    const pageTitleEl = document.getElementById('page-title');
+    if (pageTitleEl) pageTitleEl.textContent = 'Mi Perfil';
+    renderMiPerfilView();
 }
 
 function requestHomebankingPasswordUpdate() {
@@ -1116,6 +1187,7 @@ function enterPlatformSession(username, { sinCredenciales = false } = {}) {
     populateAbmRolesFilterSelect();
     populateOperatingEntitySelect();
     renderOperatingEntityPanel();
+    renderMiPerfilView();
 }
 
 document.getElementById('logout-btn').addEventListener('click', (e) => {
@@ -1142,6 +1214,7 @@ document.querySelectorAll('.nav-item[data-target]').forEach(item => {
         if (pageTitleEl) pageTitleEl.textContent = pageTitle;
         document.getElementById('app-view')?.classList.remove('sidebar-mobile-open');
         if (targetId === 'dashboard-view') initDashboardChart();
+        if (targetId === 'mi-perfil-view') renderMiPerfilView();
         if (targetId === 'abm-view') {
             renderParticipants();
             renderAbmUsers();
@@ -1161,6 +1234,9 @@ document.getElementById('operating-entity-select')?.addEventListener('change', (
     renderOperatingEntityPanel();
     if (typeof renderParticipants === 'function') renderParticipants();
     if (typeof renderAbmUsers === 'function') renderAbmUsers();
+    if (document.getElementById('mi-perfil-view')?.classList.contains('active')) {
+        renderMiPerfilView();
+    }
 });
 
 function switchReportTab(tabId) {

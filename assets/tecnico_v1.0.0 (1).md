@@ -1,6 +1,6 @@
 # Documentación Técnica: Portal de Confirming Banco Atlas (POC)
 
-**Versión documento / POC:** 2.11.2 (`v2.11.2`)  
+**Versión documento / POC:** 2.11.3 (`v2.11.3`)  
 **Estado:** Proof of Concept — iteración activa  
 **Última actualización:** 19 de Mayo, 2026  
 **Versión anterior del documento:** 1.0.0
@@ -287,6 +287,12 @@ Sin cambio sustancial respecto a 1.0.0; ampliar con:
 ---
 
 ## 12. Changelog
+
+### v2.11.3 — 2026-08-10
+
+- **Mi Perfil:** nueva pantalla como primera opción del menú lateral; incluye datos de usuario + detalle del ente (misma lógica del pop-up Ver detalle).
+- **ABM EGP/Proveedor:** se elimina la acción Ver detalle de las grillas; el detalle se consulta desde Mi Perfil.
+- **Visibilidad del detalle:** usuario EGP ve su EGP; usuario Proveedor ve su proveedor; Banco ADMIN ve el EGP/Proveedor del filtro global «Estás operando para el ente».
 
 ### v2.11.2 — 2026-08-10
 
