@@ -107,41 +107,63 @@ function formatDateISOFromParts(y, m, d) {
 
 function formatDateDDMMYYYY(iso) {
     if (!iso) return '—';
-    const parts = String(iso).trim().split('-');
-    if (parts.length !== 3) return iso;
+    const normalized = normalizeDateToISO(iso) || String(iso).trim();
+    const parts = normalized.split(/[T\s]/)[0].split('-');
+    if (parts.length !== 3) return String(iso);
     const [y, m, d] = parts;
-    return `${d}-${m}-${y}`;
+    if (!y || !m || !d) return String(iso);
+    return `${pad2(d)}-${pad2(m)}-${y}`;
 }
 
 function parseDDMMYYYYToISO(value) {
     if (value == null || value === '') return '';
     const s = String(value).trim();
-    let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-    if (m) return formatDateISOFromParts(+m[3], +m[2], +m[1]);
-    m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
-    if (m) return formatDateISOFromParts(+m[1], +m[2], +m[3]);
+    let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+    if (m) {
+        const day = +m[1];
+        const month = +m[2];
+        const year = +m[3];
+        if (month < 1 || month > 12 || day < 1 || day > 31) return '';
+        return formatDateISOFromParts(year, month, day);
+    }
+    m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
+    if (m) {
+        const year = +m[1];
+        const month = +m[2];
+        const day = +m[3];
+        if (month < 1 || month > 12 || day < 1 || day > 31) return '';
+        return formatDateISOFromParts(year, month, day);
+    }
     return '';
 }
 
 function normalizeDateToISO(value) {
     if (!value) return '';
-    if (/^\d{4}-\d{2}-\d{2}$/.test(String(value).trim())) return value;
-    return parseDDMMYYYYToISO(value);
+    const raw = String(value).trim();
+    const isoPart = raw.split(/[T\s]/)[0];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(isoPart)) return isoPart;
+    return parseDDMMYYYYToISO(raw);
 }
 
 function setDateInputValue(inputId, iso) {
     const el = document.getElementById(inputId);
     if (!el) return;
-    el.value = iso ? formatDateDDMMYYYY(iso) : '';
-    el.dataset.isoValue = iso || '';
+    const normalized = normalizeDateToISO(iso);
+    el.value = normalized ? formatDateDDMMYYYY(normalized) : '';
+    el.dataset.isoValue = normalized || '';
 }
 
 function readDateInputValue(inputId) {
     const el = document.getElementById(inputId);
     if (!el) return '';
-    const iso = normalizeDateToISO(el.value.trim());
-    if (iso) el.dataset.isoValue = iso;
-    return iso;
+    const fromValue = normalizeDateToISO(el.value.trim());
+    if (fromValue) {
+        el.dataset.isoValue = fromValue;
+        return fromValue;
+    }
+    // Fallback: valor ISO guardado al setear el input (por si el texto visible quedó inválido)
+    const fromDataset = normalizeDateToISO(el.dataset.isoValue || '');
+    return fromDataset;
 }
 
 function todayISO() {
@@ -2953,10 +2975,53 @@ function openEditFechaPagoModal(invoiceId) {
     const hint = document.getElementById('efp-hint');
     if (hint) {
         hint.innerHTML = inv.estado === INVOICE_STATES.NO_ELEGIBLE
-            ? `Factura <strong>${inv.id}</strong>. Si la nueva fecha está a 30 días o más desde hoy, la factura vuelve a Habilitada.`
-            : `Factura <strong>${inv.id}</strong> (${inv.estado}). Si la fecha de pago queda a menos de 30 días desde hoy, pasará a NO ELEGIBLE.`;
+            ? `Factura <strong>${inv.id}</strong>. Si la nueva fecha está a 30 días o más desde hoy, la factura vuelve a Habilitada (Vigentes).`
+            : `Factura <strong>${inv.id}</strong> (${inv.estado}). Si la fecha de pago queda a menos de 30 días desde hoy, la factura pasará a <strong>No Operables (NO ELEGIBLE)</strong> y dejará de figurar en Vigentes.`;
     }
     openModal('edit-fecha-pago-modal');
+}
+
+function applyFechaPagoUpdate(inv, nuevaFecha, prevState) {
+    inv.fechaPago = nuevaFecha;
+    // Mantener vto alineado solo si no había diferencia previa relevante; la fecha de pago es la fuente de verdad operativa.
+    if (!inv.vto) inv.vto = nuevaFecha;
+
+    const willBeNoElegible = !isPaymentDateEligible(nuevaFecha);
+    if (willBeNoElegible) {
+        inv.estado = INVOICE_STATES.NO_ELEGIBLE;
+    } else if (prevState === INVOICE_STATES.NO_ELEGIBLE) {
+        inv.estado = INVOICE_STATES.HABILITADA;
+    }
+
+    closeModal('edit-fecha-pago-modal');
+    editingFechaPagoInvoiceId = null;
+
+    // Si salió de Vigentes (o volvió), cambiar de pestaña para que se vea el valor guardado.
+    if (willBeNoElegible) {
+        switchInvoiceViewTab(INVOICE_VIEW_TABS.NO_OPERABLES);
+    } else if (prevState === INVOICE_STATES.NO_ELEGIBLE) {
+        switchInvoiceViewTab(INVOICE_VIEW_TABS.VIGENTES);
+    } else {
+        renderCurrentConfirmingFilters();
+    }
+
+    const fechaFmt = formatDateDDMMYYYY(nuevaFecha);
+    if (willBeNoElegible) {
+        showCustomAlert(
+            prevState === INVOICE_STATES.NO_ELEGIBLE
+                ? `La fecha de pago quedó en ${fechaFmt}. La factura ${inv.id} sigue en No Operables (NO ELEGIBLE): se requieren al menos ${PAYMENT_DATE_MIN_DAYS} días desde hoy.`
+                : `La fecha de pago quedó en ${fechaFmt}. La factura ${inv.id} pasó a No Operables (NO ELEGIBLE) y ya no figura en Vigentes.`,
+            'Fecha de pago actualizada'
+        );
+        return;
+    }
+
+    showCustomAlert(
+        prevState === INVOICE_STATES.NO_ELEGIBLE
+            ? `La fecha de pago quedó en ${fechaFmt}. La factura ${inv.id} volvió a Habilitada (Vigentes).`
+            : `La fecha de pago de la factura ${inv.id} quedó en ${fechaFmt}.`,
+        'Fecha de pago actualizada'
+    );
 }
 
 function submitEditFechaPago() {
@@ -2968,32 +3033,19 @@ function submitEditFechaPago() {
         return;
     }
     const prevState = inv.estado;
-    inv.fechaPago = nuevaFecha;
-    if (!isPaymentDateEligible(nuevaFecha)) {
-        inv.estado = INVOICE_STATES.NO_ELEGIBLE;
-        closeModal('edit-fecha-pago-modal');
-        editingFechaPagoInvoiceId = null;
-        renderCurrentConfirmingFilters();
-        showCustomAlert(
-            prevState === INVOICE_STATES.NO_ELEGIBLE
-                ? `La fecha fue guardada. La factura ${inv.id} sigue NO ELEGIBLE (menos de 30 días desde hoy).`
-                : `La factura ${inv.id} pasó a NO ELEGIBLE: la fecha de pago debe estar a 30 días o más desde hoy.`,
-            'Fecha de pago actualizada'
+    const willBeNoElegible = !isPaymentDateEligible(nuevaFecha);
+    const leavesVigentes = willBeNoElegible && prevState !== INVOICE_STATES.NO_ELEGIBLE;
+
+    if (leavesVigentes) {
+        showCustomConfirm(
+            `La fecha de pago indicada (${formatDateDDMMYYYY(nuevaFecha)}) está a menos de ${PAYMENT_DATE_MIN_DAYS} días desde hoy.\n\nLa factura ${inv.id} quedará No Operable (NO ELEGIBLE) y dejará de estar en Vigentes.\n\n¿Desea guardar de todos modos?`,
+            () => applyFechaPagoUpdate(inv, nuevaFecha, prevState),
+            'Advertencia — factura no vigente'
         );
         return;
     }
-    if (prevState === INVOICE_STATES.NO_ELEGIBLE) {
-        inv.estado = INVOICE_STATES.HABILITADA;
-    }
-    closeModal('edit-fecha-pago-modal');
-    editingFechaPagoInvoiceId = null;
-    renderCurrentConfirmingFilters();
-    showCustomAlert(
-        prevState === INVOICE_STATES.NO_ELEGIBLE
-            ? `La fecha de pago fue actualizada. La factura ${inv.id} pasó a estado Habilitada.`
-            : `La fecha de pago de la factura ${inv.id} fue actualizada.`,
-        'Fecha de pago actualizada'
-    );
+
+    applyFechaPagoUpdate(inv, nuevaFecha, prevState);
 }
 
 

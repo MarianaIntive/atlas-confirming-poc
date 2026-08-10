@@ -1,6 +1,6 @@
 # Documentación Técnica: Portal de Confirming Banco Atlas (POC)
 
-**Versión documento / POC:** 2.11.1 (`v2.11.1`)  
+**Versión documento / POC:** 2.11.2 (`v2.11.2`)  
 **Estado:** Proof of Concept — iteración activa  
 **Última actualización:** 19 de Mayo, 2026  
 **Versión anterior del documento:** 1.0.0
@@ -287,6 +287,11 @@ Sin cambio sustancial respecto a 1.0.0; ampliar con:
 ---
 
 ## 12. Changelog
+
+### v2.11.2 — 2026-08-10
+
+- **Fecha de pago:** guardado más robusto (parseo dd-mm-yyyy) y tras guardar se navega a la pestaña correcta para ver el valor.
+- **Warning NO ELEGIBLE:** si la nueva fecha queda a menos de 30 días, se avisa que la factura dejará de estar en Vigentes / quedará No Operable antes de confirmar el guardado.
 
 ### v2.11.1 — 2026-08-10
 
