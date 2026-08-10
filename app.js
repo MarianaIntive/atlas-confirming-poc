@@ -1844,7 +1844,14 @@ function userMatchesUsuariosFilters(u) {
     ));
     const matchCedula = !cedula || abmTextIncludes(u.documento || '', cedula);
     const matchApellido = !apellido || abmTextIncludes(u.apellido, apellido);
-    return matchEnte && matchCedula && matchApellido && matchesAbmEstadoFilter(u, estado);
+    const operatingEnte = getSelectedOperatingEntity();
+    const matchOperating = !operatingEnte || (ente && (
+        ente.id === operatingEnte.id
+        || (operatingEnte.tipo === 'EGP' && ente.id === operatingEnte.id)
+        || (operatingEnte.tipo === 'EGP' && ente.egpPadreId === operatingEnte.id)
+        || (operatingEnte.tipo === 'Proveedor' && ente.id === operatingEnte.id)
+    ));
+    return matchEnte && matchCedula && matchApellido && matchesAbmEstadoFilter(u, estado) && matchOperating;
 }
 
 function getAbmRolesFilterValues() {
