@@ -28,6 +28,7 @@ const AUTH_PROFILES = {
         tempPassword: 'Temporal2026',
         homebanking: true,
         credencialAD: false,
+        // Al ingresar a la plataforma, `ana` mapea a Banco ADMIN (todos los permisos POC).
     },
     PROVEEDOR_CLIENTE: {
         label: 'Proveedor cliente',

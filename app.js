@@ -6,7 +6,6 @@ const INVOICE_STATES = {
     HABILITADA: 'Habilitada',
     BLOQUEADA: 'Bloqueada',
     PENDIENTE_APROBACION_EGP: 'Pendiente aprobación EGP',
-    PENDIENTE_APROBACION_BANCO: 'Pendiente aprobación banco',
     PENDIENTE_DESEMBOLSO: 'Pendiente de desembolso',
     FINANCIADA: 'Financiada',
     VENCIDA: 'Vencida',
@@ -26,7 +25,6 @@ const INVOICE_STATES_BY_VIEW_TAB = {
         INVOICE_STATES.BLOQUEADA,
         INVOICE_STATES.PENDIENTE_APROBACION_EGP,
         INVOICE_STATES.PENDIENTE_DESEMBOLSO,
-        INVOICE_STATES.PENDIENTE_APROBACION_BANCO, // MVP2 — operativa, visible en vigentes
     ]),
     [INVOICE_VIEW_TABS.NO_VIGENTES]: new Set([
         INVOICE_STATES.FINANCIADA,
@@ -49,8 +47,8 @@ let invoices = [
     { id: '001-003-0003002', egp: 'Cervepar', prov: 'Agencia Creativa', emision: '2026-04-20', vto: '2026-06-20', moneda: 'USD', monto: 1800, estado: INVOICE_STATES.BLOQUEADA },
     { id: '001-001-0004001', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-08', vto: '2026-07-08', moneda: 'GS', monto: 9800000, estado: INVOICE_STATES.PENDIENTE_APROBACION_EGP },
     { id: '001-003-0004002', egp: 'Cervepar', prov: 'Servicios IT', emision: '2026-05-09', vto: '2026-07-09', moneda: 'GS', monto: 11200000, estado: INVOICE_STATES.PENDIENTE_APROBACION_EGP },
-    { id: '001-002-0005001', egp: 'Tigo Paraguay', prov: 'Servicios IT', emision: '2026-04-25', vto: '2026-06-25', moneda: 'GS', monto: 22000000, estado: INVOICE_STATES.PENDIENTE_APROBACION_BANCO },
-    { id: '001-002-0005002', egp: 'Tigo Paraguay', prov: 'Logistica Integral', emision: '2026-04-28', vto: '2026-06-28', moneda: 'GS', monto: 7600000, estado: INVOICE_STATES.PENDIENTE_APROBACION_BANCO },
+    { id: '001-002-0005001', egp: 'Tigo Paraguay', prov: 'Servicios IT', emision: '2026-04-25', vto: '2026-06-25', moneda: 'GS', monto: 22000000, estado: INVOICE_STATES.PENDIENTE_DESEMBOLSO },
+    { id: '001-002-0005002', egp: 'Tigo Paraguay', prov: 'Logistica Integral', emision: '2026-04-28', vto: '2026-06-28', moneda: 'GS', monto: 7600000, estado: INVOICE_STATES.PENDIENTE_DESEMBOLSO },
     { id: '001-001-0006001', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-10', vto: '2026-07-10', moneda: 'GS', monto: 6500000, estado: INVOICE_STATES.PENDIENTE_DESEMBOLSO },
     { id: '001-003-0006002', egp: 'Cervepar', prov: 'Agencia Creativa', emision: '2026-05-11', vto: '2026-07-11', moneda: 'USD', monto: 4200, estado: INVOICE_STATES.PENDIENTE_DESEMBOLSO },
     { id: '001-003-0007001', egp: 'Tigo Paraguay', prov: 'Servicios IT', emision: '2026-04-20', vto: '2026-06-20', moneda: 'GS', monto: 50000000, estado: INVOICE_STATES.FINANCIADA },
@@ -185,7 +183,7 @@ const ABM_ACCESS_STATES = {
 
 let participants = [
     { id: 1, tipo: 'EGP', ruc: '80012345-6', razon: 'Retail S.A.', email: 'admin@retail.com.py', telefono: '+595 21 123456', monedas: ['GS', 'USD'], lineaCredito: 500000000, tasaInteres: 12, tasaComision: 1.5, iva: 10, condiciones: 'Pago a 30/60/90 días', clienteAtlas: true, desembolsoAuto: true },
-    { id: 2, tipo: 'EGP', ruc: '80054321-7', razon: 'Tigo Paraguay', email: 'finanzas@tigo.com.py', telefono: '+595 21 654321', monedas: ['GS'], lineaCredito: 2000000000, tasaInteres: 11, tasaComision: 1.2, iva: 10, condiciones: '', clienteAtlas: false, desembolsoAuto: false, estado: 'Pendiente de Autorización' },
+    { id: 2, tipo: 'EGP', ruc: '80054321-7', razon: 'Tigo Paraguay', email: 'finanzas@tigo.com.py', telefono: '+595 21 654321', monedas: ['GS'], lineaCredito: 2000000000, tasaInteres: 11, tasaComision: 1.2, iva: 10, condiciones: '', clienteAtlas: false, desembolsoAuto: true, estado: 'Pendiente de Autorización' },
     { id: 3, tipo: 'EGP', ruc: '80067890-1', razon: 'Cervepar', email: 'cuentas@cervepar.com.py', telefono: '+595 21 789012', monedas: ['GS', 'USD'], lineaCredito: 800000000, tasaInteres: 13, tasaComision: 1.8, iva: 10, condiciones: 'Límite USD 50,000 por operación', clienteAtlas: true, desembolsoAuto: true },
     { id: 4, tipo: 'Proveedor', egpPadreId: 1, ruc: '80099999-2', razon: 'Tech Solutions S.A.', email: 'pagos@techsolutions.com.py', telefono: '+595 21 999888', monedas: ['USD'], lineaCredito: 0, tasaInteres: 12, tasaComision: 1.5, iva: 10, condiciones: '', clienteAtlas: false, desembolsoAuto: true },
     { id: 5, tipo: 'Proveedor', egpPadreId: 2, ruc: '80011111-3', razon: 'Logistica Integral', email: 'cobranzas@logistica.com.py', telefono: '+595 21 111222', monedas: ['GS'], lineaCredito: 0, tasaInteres: 12, tasaComision: 1.5, iva: 10, condiciones: '', clienteAtlas: true, desembolsoAuto: true },
@@ -207,7 +205,7 @@ participants.forEach(p => {
 });
 
 let abmUsers = [
-    { id: 1, nombre: 'Ana', apellido: 'Gómez', documento: '1234567', email: 'a.gomez@retail.com.py', telefono: '+595 981 111222', enteId: 1, rolId: 7, estado: ABM_USER_STATES.AUTORIZADO, bloqueado: false },
+    { id: 1, nombre: 'Ana', apellido: 'Gómez', documento: '1234567', email: 'a.gomez@retail.com.py', telefono: '+595 981 111222', enteId: 1, rolId: 1, estado: ABM_USER_STATES.AUTORIZADO, bloqueado: false },
     { id: 2, nombre: 'Carlos', apellido: 'Vera', documento: '2345678', email: 'c.vera@tigo.com.py', telefono: '+595 981 333444', enteId: 2, rolId: 8, estado: ABM_USER_STATES.PENDIENTE_AUTORIZACION, bloqueado: false },
     { id: 3, nombre: 'Laura', apellido: 'Benítez', documento: '3456789', email: 'l.benitez@techsolutions.com.py', telefono: '+595 985 555666', enteId: 4, rolId: 10, estado: ABM_USER_STATES.AUTORIZADO, bloqueado: false },
     { id: 4, nombre: 'María', apellido: 'Acosta', documento: '5678901', email: 'm.acosta@cervepar.com.py', telefono: '+595 981 777888', enteId: 3, rolId: 8, estado: ABM_USER_STATES.RECHAZADO, bloqueado: false, motivoRechazo: 'Documentación de respaldo incompleta' },
@@ -230,7 +228,8 @@ let loggedSession = { dominio: 'Banco', rol: 'ADMIN', documento: '9000001', abmU
 const LOGIN_SESSION_PROFILES = {
     admin: { dominio: 'Banco', rol: 'ADMIN', documento: '9000001', abmUserId: null },
     administrador: { dominio: 'Banco', rol: 'ADMIN', documento: '9000001', abmUserId: null },
-    ana: { dominio: 'EGP', rol: 'ADMIN', abmUserId: 1 },
+    // POC demo: Ana Gómez opera como administrador con todos los permisos ABM/Confirming
+    ana: { dominio: 'Banco', rol: 'ADMIN', documento: '1234567', abmUserId: 1 },
     carlos: { dominio: 'EGP', rol: 'OPERADOR', abmUserId: 2 },
     laura: { dominio: 'Proveedor', rol: 'ADMIN', abmUserId: 3 },
     proveedor: { dominio: 'Proveedor', rol: 'ADMIN', abmUserId: 3 },
@@ -584,14 +583,7 @@ let abmRoles = [
         id: 7,
         dominio: 'EGP',
         rol: 'ADMIN',
-        permisos: [
-            'Ver pantalla Confirming', 'Utilizar filtros Confirming',
-            'Ver grilla — Facturas vigentes', 'Ver grilla — Facturas no vigentes', 'Ver grilla — Facturas no operables',
-            'Cargar Factura — manual', 'Cargar Factura — masivo',
-            'Editar Factura — datos cargados', 'Editar Factura — Fecha de Pago',
-            'Habilitar Factura', 'Bloquear Factura', 'Simular adelanto', 'Aprobar desembolso EGP', 'Revertir factura',
-            'Ver información sensible EGP', 'Ver Documentos', 'Descargar Documentos', 'Descargar Grilla',
-        ],
+        permisos: [...ABM_SCREEN_PERMS, ...CONFIRMING_SCREEN_PERMS],
     },
     {
         id: 8,
@@ -758,7 +750,7 @@ let abmNotifications = [
     { id: 9, agrupador: NOTIFICATION_AGRUPADORES.LOGIN, nombre: 'Notificación de primer login usuarios externos', estadoDisparador: 'Autorización de alta del usuario en el ABM para usuarios no banco', tipoEnvio: 'Email', dominio: 'EGP', rol: 'ADMIN', emails: 'supervisor@retail.com.py', activa: true, mensaje: 'Mail de bienvenida y clave de acceso temporal para usuarios externos (EGP/Proveedor).' },
     // —— SIMULACIÓN DE ADELANTOS ——
     { id: 10, agrupador: NOTIFICATION_AGRUPADORES.SIMULACION, nombre: 'Notificación de solicitud de aprobación de adelanto al EGP', estadoDisparador: INVOICE_STATES.PENDIENTE_APROBACION_EGP, tiposNotificacion: [NOTIFICATION_TIPOS.DOMINIO_ROL], dominio: 'EGP', rol: 'ADMIN', emails: '', activa: true, mensaje: 'Se solicitó simulación de adelanto: requiere aprobación del EGP.' },
-    { id: 11, agrupador: NOTIFICATION_AGRUPADORES.SIMULACION, nombre: 'Notificación de aprobación automática del adelanto para el banco', estadoDisparador: INVOICE_STATES.PENDIENTE_APROBACION_BANCO, tipoEnvio: 'Email', dominio: 'Banco', rol: 'ADMIN', emails: 'operaciones@bancoatlas.com.py', activa: true, mensaje: 'La simulación fue aprobada automáticamente y pasó a Pendiente de aprobación banco.' },
+    { id: 11, agrupador: NOTIFICATION_AGRUPADORES.SIMULACION, nombre: 'Notificación de aprobación automática del adelanto para el banco', estadoDisparador: INVOICE_STATES.PENDIENTE_DESEMBOLSO, tipoEnvio: 'Email', dominio: 'Banco', rol: 'ADMIN', emails: 'operaciones@bancoatlas.com.py', activa: true, mensaje: 'La simulación fue aprobada automáticamente y pasó a Pendiente de desembolso.' },
     { id: 12, agrupador: NOTIFICATION_AGRUPADORES.SIMULACION, nombre: 'Notificación de aprobación del adelanto para la EGP', estadoDisparador: INVOICE_STATES.FINANCIADA, tipoEnvio: 'Email', dominio: 'EGP', rol: 'ADMIN', emails: 'supervisor@retail.com.py', activa: true, mensaje: 'Se aprobó la simulación: la EGP tomó compromiso/préstamo (Financiada).' },
     { id: 13, agrupador: NOTIFICATION_AGRUPADORES.SIMULACION, nombre: 'Notificación de aprobación del adelanto para el proveedor', estadoDisparador: INVOICE_STATES.FINANCIADA, tipoEnvio: 'Email', dominio: 'Proveedor', rol: 'OPERADOR', emails: 'pagos@techsolutions.com.py', activa: true, mensaje: 'Se aprobó la simulación y el desembolso al proveedor está en curso.' },
     { id: 14, agrupador: NOTIFICATION_AGRUPADORES.SIMULACION, nombre: 'Notificación de rechazo de solicitud de adelanto por cambio de fecha de pago', estadoDisparador: `${INVOICE_STATES.PENDIENTE_APROBACION_EGP} → ${INVOICE_STATES.BLOQUEADA}`, tipoEnvio: 'Email', dominio: 'Proveedor', rol: 'OPERADOR', emails: 'pagos@techsolutions.com.py', activa: true, mensaje: 'La EGP rechazó la simulación de adelanto por cambio de fecha de pago (Bloqueada).' },
@@ -778,7 +770,7 @@ let nextAbmNotificationId = 21;
 let editingNotificationId = null;
 
 let currentSimulationInvoice = null;
-// simulate | approve-egp | approve-bank | bulk-simulate
+// simulate | approve-egp | bulk-simulate
 let currentSimulationMode = 'simulate';
 let confirmCallback = null;
 
@@ -865,16 +857,31 @@ function resolveInvoiceIdFromCheckboxInput(input) {
 }
 
 function getSelectedOperatingEntityRazon() {
-    const sel = document.getElementById('operating-entity-select');
-    if (!sel || sel.value === '') return null;
-    const p = participants.find(x => String(x.id) === sel.value);
-    return p ? p.razon : null;
+    const ente = getSelectedOperatingEntity();
+    return ente ? ente.razon : null;
 }
 
 function getSelectedOperatingEntity() {
     const sel = document.getElementById('operating-entity-select');
     if (!sel || sel.value === '') return null;
-    return participants.find(x => String(x.id) === sel.value) || null;
+    return participants.find(x => String(x.id) === String(sel.value)) || null;
+}
+
+/** Factura visible para el ente operativo seleccionado en topbar (filtro global). */
+function invoiceMatchesOperatingEntity(inv, ente = getSelectedOperatingEntity()) {
+    if (!ente) return true;
+    if (ente.tipo === 'EGP') return inv.egp === ente.razon;
+    if (ente.tipo === 'Proveedor') return inv.prov === ente.razon;
+    return inv.egp === ente.razon || inv.prov === ente.razon;
+}
+
+/** Ente ABM visible para el filtro global de topbar. */
+function participantMatchesOperatingEntity(p, ente = getSelectedOperatingEntity()) {
+    if (!ente) return true;
+    if (ente.id === p.id) return true;
+    if (ente.tipo === 'EGP' && p.tipo === 'Proveedor') return p.egpPadreId === ente.id;
+    if (ente.tipo === 'Proveedor' && p.tipo === 'EGP') return p.id === ente.egpPadreId;
+    return false;
 }
 
 // Renderiza (o vacía) el panel informativo del ente seleccionado.
@@ -1130,6 +1137,8 @@ document.getElementById('toggle-sidebar')?.addEventListener('click', () => {
 document.getElementById('operating-entity-select')?.addEventListener('change', () => {
     renderCurrentConfirmingFilters();
     renderOperatingEntityPanel();
+    if (typeof renderParticipants === 'function') renderParticipants();
+    if (typeof renderAbmUsers === 'function') renderAbmUsers();
 });
 
 function switchReportTab(tabId) {
@@ -1474,7 +1483,7 @@ function participantMatchesEntesFilters(p) {
     let matchAtlas = true;
     if (clienteAtlas === 'si') matchAtlas = p.clienteAtlas === true;
     else if (clienteAtlas === 'no') matchAtlas = !p.clienteAtlas;
-    return matchSearch && matchAtlas && matchesAbmEstadoFilter(p, estado);
+    return matchSearch && matchAtlas && matchesAbmEstadoFilter(p, estado) && participantMatchesOperatingEntity(p);
 }
 
 function getUserAssociatedEnte(u) {
@@ -2424,7 +2433,6 @@ function estadoToBadgeClass(estado) {
         [INVOICE_STATES.HABILITADA]: 'status-habilitada',
         [INVOICE_STATES.BLOQUEADA]: 'status-bloqueada',
         [INVOICE_STATES.PENDIENTE_APROBACION_EGP]: 'status-pendiente-aprobacion-egp',
-        [INVOICE_STATES.PENDIENTE_APROBACION_BANCO]: 'status-pendiente-aprobacion-banco',
         [INVOICE_STATES.PENDIENTE_DESEMBOLSO]: 'status-pendiente-desembolso',
         [INVOICE_STATES.FINANCIADA]: 'status-financiada',
         [INVOICE_STATES.VENCIDA]: 'status-vencida',
@@ -2480,7 +2488,7 @@ function renderInvoices(filter = 'all', searchQuery = '', filterVto = '', filter
     const tbody = document.getElementById('invoices-tbody');
     tbody.innerHTML = '';
 
-    const enteRazon = getSelectedOperatingEntityRazon();
+    const ente = getSelectedOperatingEntity();
     const bulkSimActive = isBulkSimulateActive();
     const vtoIso = filterVto || '';
     const fpIso = filterFechaPago || '';
@@ -2492,7 +2500,7 @@ function renderInvoices(filter = 'all', searchQuery = '', filterVto = '', filter
             inv.id.includes(searchQuery) ||
             inv.egp.toLowerCase().includes(searchQuery.toLowerCase()) ||
             inv.prov.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchEnte = !enteRazon || inv.egp === enteRazon || inv.prov === enteRazon;
+        const matchEnte = invoiceMatchesOperatingEntity(inv, ente);
         const matchDates = invoiceMatchesDateFilters(inv, vtoIso, fpIso);
         return matchTab && matchStatus && matchSearch && matchEnte && matchDates;
     });
@@ -2518,9 +2526,6 @@ function renderInvoices(filter = 'all', searchQuery = '', filterVto = '', filter
                 break;
             case INVOICE_STATES.PENDIENTE_APROBACION_EGP:
                 actionButtons = `<button class="btn-primary btn-sm" onclick="openEgpApprovalModal('${inv.id}')"><i class="ph ph-buildings"></i> Aprobar EGP</button>`;
-                break;
-            case INVOICE_STATES.PENDIENTE_APROBACION_BANCO:
-                actionButtons = `<button class="btn-primary btn-sm btn-aprobar" onclick="openBankApprovalModal('${inv.id}')"><i class="ph ph-bank"></i> Aprobar Banco</button>`;
                 break;
             case INVOICE_STATES.PENDIENTE:
                 actionButtons = `<div class="action-btns-stack">
@@ -2611,7 +2616,7 @@ function updateInvoiceSelectionUI(filteredInvoices) {
 
 function getCurrentFilteredInvoices() {
     const { status: filter, query, filterVto, filterFechaPago } = getConfirmingFilterValues();
-    const enteRazon = getSelectedOperatingEntityRazon();
+    const ente = getSelectedOperatingEntity();
     return invoices.filter(inv => {
         const matchTab = invoiceBelongsToCurrentViewTab(inv);
         const matchStatus = filter === 'all' || inv.estado === filter;
@@ -2619,7 +2624,7 @@ function getCurrentFilteredInvoices() {
             inv.id.includes(query) ||
             inv.egp.toLowerCase().includes(query.toLowerCase()) ||
             inv.prov.toLowerCase().includes(query.toLowerCase());
-        const matchEnte = !enteRazon || inv.egp === enteRazon || inv.prov === enteRazon;
+        const matchEnte = invoiceMatchesOperatingEntity(inv, ente);
         const matchDates = invoiceMatchesDateFilters(inv, filterVto, filterFechaPago);
         return matchTab && matchStatus && matchSearch && matchEnte && matchDates;
     });
@@ -2762,20 +2767,8 @@ function simularSelectedInvoices() {
     const combo = selected[0];
     if (!selected.every(i => i.egp === combo.egp && i.prov === combo.prov && i.moneda === combo.moneda)) return;
 
-    const total = selected.reduce((s, i) => s + i.monto, 0);
-    const idsPreview = selected.slice(0, 5).map(i => i.id).join(', ');
-    const more = selected.length > 5 ? ` y ${selected.length - 5} más` : '';
-    const msg = `¿Confirma simular y solicitar adelanto para ${selected.length} facturas (${idsPreview}${more})?\n\nEGP: ${combo.egp}\nProveedor: ${combo.prov}\nMoneda: ${combo.moneda}\nMonto total: ${formatCurrency(total, combo.moneda)}\n\nTodas pasarán a "Pendiente aprobación EGP".`;
-
-    showCustomConfirm(msg, () => {
-        selected.forEach(inv => { inv.estado = INVOICE_STATES.PENDIENTE_APROBACION_EGP; });
-        selectedInvoiceIds.clear();
-        renderCurrentConfirmingFilters();
-        showCustomAlert(
-            `${selected.length} facturas enviadas a aprobación EGP.`,
-            'Simulación masiva'
-        );
-    }, 'Simular adelanto masivo');
+    // Abrir primero el modal de cálculo (ticket) con el total agregado; la confirmación ocurre al ejecutar.
+    openSimulationModal(selected[0].id, 'bulk-simulate', selected);
 }
 
 function updateBulkActionButtonState({ btnId, wrapperId, validPred, invalidTooltip, emptyTooltip, verb }) {
@@ -2998,6 +2991,8 @@ function submitEditFechaPago() {
 
 
 // Simulación de Adelanto
+let currentBulkSimulationInvoices = null;
+
 function openSimulation(invoiceId) {
     openSimulationModal(invoiceId, 'simulate');
 }
@@ -3007,36 +3002,43 @@ function openEgpApprovalModal(invoiceId) {
 }
 
 function openBankApprovalModal(invoiceId) {
-    openSimulationModal(invoiceId, 'approve-bank');
+    // Estado "Pendiente aprobación banco" eliminado: la aprobación bancaria es automática.
+    openEgpApprovalModal(invoiceId);
 }
 
-/** @deprecated usar openBankApprovalModal */
+/** @deprecated usar openEgpApprovalModal */
 function openApprovalModal(invoiceId) {
-    openBankApprovalModal(invoiceId);
+    openEgpApprovalModal(invoiceId);
 }
 
-function openSimulationModal(invoiceId, mode = 'simulate') {
+function openSimulationModal(invoiceId, mode = 'simulate', bulkInvoices = null) {
     const inv = invoices.find(i => i.id === invoiceId);
     if (!inv) return;
 
     currentSimulationInvoice = inv;
     currentSimulationMode = mode;
+    currentBulkSimulationInvoices = Array.isArray(bulkInvoices) && bulkInvoices.length
+        ? bulkInvoices.slice()
+        : null;
 
-    // Buscar el EGP en participants para obtener su configuración de monedas y tasas
     const egpConfig = participants.find(p => p.razon === inv.egp && p.tipo === 'EGP');
     const isMultimoneda = egpConfig && egpConfig.monedas.length > 1;
 
     const simMonedaSelect = document.getElementById('sim-moneda');
+    const simMonto = document.getElementById('sim-monto');
+    if (!simMonedaSelect || !simMonto) {
+        showCustomAlert('No se pudo abrir el modal de simulación.', 'Error');
+        return;
+    }
+
     simMonedaSelect.value = inv.moneda;
 
-    const simMonto = document.getElementById('sim-monto');
-
-    const readOnlyModes = ['approve-egp', 'approve-bank'];
+    const readOnlyModes = ['approve-egp', 'bulk-simulate'];
     if (readOnlyModes.includes(mode)) {
         simMonedaSelect.disabled = true;
         simMonedaSelect.title = 'Moneda definida en la factura';
         simMonto.disabled = true;
-        simMonto.title = 'Monto del adelanto';
+        simMonto.title = mode === 'bulk-simulate' ? 'Monto total de la selección' : 'Monto del adelanto';
     } else {
         if (isMultimoneda) {
             simMonedaSelect.disabled = false;
@@ -3049,8 +3051,11 @@ function openSimulationModal(invoiceId, mode = 'simulate') {
         simMonto.title = '';
     }
 
-    simMonto.value = inv.monto;
-    simMonto.max = inv.monto;
+    const montoBase = currentBulkSimulationInvoices
+        ? currentBulkSimulationInvoices.reduce((s, i) => s + (Number(i.monto) || 0), 0)
+        : inv.monto;
+    simMonto.value = montoBase;
+    simMonto.max = montoBase;
 
     applySimulationModalMode();
     recalculateSimulation();
@@ -3083,25 +3088,22 @@ function applySimulationModalMode() {
     if (mode === 'approve-egp') {
         if (titleEl) titleEl.textContent = 'Aprobación EGP';
         if (sectionTitleEl) sectionTitleEl.textContent = 'Adelanto pendiente de aprobación por el EGP';
-        const auto = getEgpConfigForInvoice(inv)?.desembolsoAuto;
         if (hintEl) {
-            hintEl.textContent = auto
-                ? 'EGP con desembolso automático: al aprobar, el banco aprueba la TX y pasa a Pendiente de desembolso.'
-                : 'EGP sin desembolso automático: al aprobar, pasa a Pendiente aprobación banco (MVP2).';
+            hintEl.textContent = 'Al aprobar, el banco aprueba la TX automáticamente y la factura pasa a Pendiente de desembolso.';
         }
         setModalFooterBtnVisible('btn-aprobar-egp', true);
         setModalFooterBtnVisible('btn-rechazar-egp-motivo', true);
         setModalFooterBtnVisible('btn-rechazar-egp-sin-motivo', true);
-    } else if (mode === 'approve-bank') {
-        if (titleEl) titleEl.textContent = 'Aprobación Banco';
-        if (sectionTitleEl) sectionTitleEl.textContent = 'Desembolso pendiente de aprobación bancaria';
-        if (hintEl) hintEl.textContent = 'El banco aprueba la transacción (desembolso) o la rechaza (factura Bloqueada).';
-        setModalFooterBtnVisible('btn-aprobar-desembolso', true);
-        setModalFooterBtnVisible('btn-rechazar-desembolso', true);
+    } else if (mode === 'bulk-simulate') {
+        const n = currentBulkSimulationInvoices?.length || 0;
+        if (titleEl) titleEl.textContent = 'Simulación de Adelanto (masiva)';
+        if (sectionTitleEl) sectionTitleEl.textContent = `Datos a adelantar · ${n} facturas`;
+        if (hintEl) hintEl.textContent = 'Revise el cálculo. Al ejecutar, todas las facturas seleccionadas pasan a Pendiente aprobación EGP.';
+        setModalFooterBtnVisible('btn-execute-adelanto', true);
     } else {
         if (titleEl) titleEl.textContent = 'Simulación de Adelanto';
         if (sectionTitleEl) sectionTitleEl.textContent = 'Datos a adelantar';
-        if (hintEl) hintEl.textContent = 'Al ejecutar, la solicitud pasa a Pendiente aprobación EGP.';
+        if (hintEl) hintEl.textContent = 'Revise el cálculo del adelanto. Al ejecutar, la solicitud pasa a Pendiente aprobación EGP.';
         setModalFooterBtnVisible('btn-execute-adelanto', true);
     }
 }
@@ -3110,23 +3112,22 @@ function recalculateSimulation() {
     if (!currentSimulationInvoice) return;
 
     const inv = currentSimulationInvoice;
-    let montoAdelanto = parseFloat(document.getElementById('sim-monto').value) || 0;
-    // La moneda seleccionada puede diferir (multimoneda)
-    const monedaSim = document.getElementById('sim-moneda').value;
+    const bulk = currentBulkSimulationInvoices;
+    let montoAdelanto = parseFloat(document.getElementById('sim-monto')?.value) || 0;
+    const monedaSim = document.getElementById('sim-moneda')?.value || inv.moneda;
 
-    if (montoAdelanto > inv.monto) {
+    if (montoAdelanto > inv.monto && !bulk) {
         montoAdelanto = inv.monto;
-        document.getElementById('sim-monto').value = montoAdelanto;
+        const simMonto = document.getElementById('sim-monto');
+        if (simMonto) simMonto.value = montoAdelanto;
     }
 
-    // Calcular días reales a partir del vencimiento
     const hoy = new Date();
     const fVto = new Date(inv.vto);
     const diffTime = fVto - hoy;
     let diasAdelanto = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     if (diasAdelanto < 0) diasAdelanto = 0;
 
-    // Obtener tasas del participante si existen, si no usar defaults
     const egpConfig = participants.find(p => p.razon === inv.egp && p.tipo === 'EGP');
     const tasaAnual = egpConfig ? egpConfig.tasaInteres / 100 : 0.12;
     const tasaComision = egpConfig ? egpConfig.tasaComision / 100 : 0.015;
@@ -3138,14 +3139,20 @@ function recalculateSimulation() {
     const neto = montoAdelanto - interes - comision - iva;
 
     const simTicket = document.getElementById('simulation-ticket');
+    if (!simTicket) return;
+
+    const facturaLabel = bulk?.length
+        ? `${bulk.length} facturas <span class="subtext">(${inv.egp} – ${inv.prov})</span>`
+        : `${inv.id} <span class="subtext">(${inv.egp} – ${inv.prov})</span>`;
+
     simTicket.innerHTML = `
         <div class="ticket-row">
-            <div class="label"><i class="ph ph-receipt"></i> Factura original</div>
-            <div class="value">${inv.id} <span class="subtext">(${inv.egp} – ${inv.prov})</span></div>
+            <div class="label"><i class="ph ph-receipt"></i> ${bulk?.length ? 'Selección' : 'Factura original'}</div>
+            <div class="value">${facturaLabel}</div>
         </div>
         <div class="ticket-row">
             <div class="label"><i class="ph ph-calendar-blank"></i> Días a adelantar</div>
-            <div class="value">${diasAdelanto} días <span class="subtext">Vto: ${inv.vto}</span></div>
+            <div class="value">${diasAdelanto} días <span class="subtext">Vto ref.: ${formatDateDDMMYYYY(inv.vto)}</span></div>
         </div>
         <div class="ticket-row">
             <div class="label"><i class="ph ph-percent"></i> Intereses a descontar</div>
@@ -3167,41 +3174,48 @@ function recalculateSimulation() {
 }
 
 // Recalcular al cambiar la moneda en simulación
-document.getElementById('sim-moneda').addEventListener('change', recalculateSimulation);
+document.getElementById('sim-moneda')?.addEventListener('change', recalculateSimulation);
 
 // === Flujo normal: Habilitada → Pendiente aprobación EGP (simular / solicitar adelanto) ===
-document.getElementById('btn-execute-adelanto').addEventListener('click', () => {
+document.getElementById('btn-execute-adelanto')?.addEventListener('click', () => {
     if (!currentSimulationInvoice) return;
     const inv = currentSimulationInvoice;
-    inv.estado = INVOICE_STATES.PENDIENTE_APROBACION_EGP;
-    renderCurrentConfirmingFilters();
-    closeModal('simulate-modal');
-    currentSimulationInvoice = null;
-    showCustomAlert(
-        `La solicitud de adelanto para la factura ${inv.id} fue enviada al EGP. Estado: "Pendiente aprobación EGP".`,
-        'Solicitud enviada al EGP'
-    );
+    const bulk = currentBulkSimulationInvoices;
+    const targets = bulk?.length ? bulk : [inv];
+    const netoTxt = document.querySelector('#simulation-ticket .ticket-row.total .value')?.textContent?.trim() || '';
+    const idsPreview = targets.slice(0, 5).map(i => i.id).join(', ');
+    const more = targets.length > 5 ? ` y ${targets.length - 5} más` : '';
+    const msg = targets.length === 1
+        ? `¿Confirma solicitar el adelanto de la factura ${inv.id}?\n\nMonto neto estimado: ${netoTxt || '—'}\nPasará a "Pendiente aprobación EGP".`
+        : `¿Confirma solicitar adelanto para ${targets.length} facturas (${idsPreview}${more})?\n\nMonto neto estimado: ${netoTxt || '—'}\nTodas pasarán a "Pendiente aprobación EGP".`;
+
+    showCustomConfirm(msg, () => {
+        targets.forEach(item => { item.estado = INVOICE_STATES.PENDIENTE_APROBACION_EGP; });
+        if (bulk?.length) selectedInvoiceIds.clear();
+        renderCurrentConfirmingFilters();
+        closeModal('simulate-modal');
+        currentSimulationInvoice = null;
+        currentBulkSimulationInvoices = null;
+        currentSimulationMode = 'simulate';
+        showCustomAlert(
+            targets.length === 1
+                ? `La solicitud de adelanto para la factura ${inv.id} fue enviada al EGP. Estado: "Pendiente aprobación EGP".`
+                : `${targets.length} facturas enviadas a aprobación EGP.`,
+            targets.length === 1 ? 'Solicitud enviada al EGP' : 'Simulación masiva'
+        );
+    }, targets.length === 1 ? 'Confirmar adelanto' : 'Confirmar adelanto masivo');
 });
 
-// EGP aprueba → desembolso automático (flag SI) o Pendiente aprobación banco (flag NO)
+// EGP aprueba → aprobación banco automática → Pendiente de desembolso
 document.getElementById('btn-aprobar-egp')?.addEventListener('click', () => {
     if (!currentSimulationInvoice) return;
     const inv = currentSimulationInvoice;
-    const egpConfig = getEgpConfigForInvoice(inv);
-    if (egpConfig?.desembolsoAuto) {
-        inv.estado = INVOICE_STATES.PENDIENTE_DESEMBOLSO;
-        finishSimulationModalAction(
-            `EGP aprobó con desembolso automático. La factura ${inv.id} pasa a "Pendiente de desembolso" (banco aprueba TX).`,
-            'EGP aprobó — desembolso auto'
-        );
-        scheduleCoreBankingDisbursement(inv.id);
-    } else {
-        inv.estado = INVOICE_STATES.PENDIENTE_APROBACION_BANCO;
-        finishSimulationModalAction(
-            `El EGP aprobó el adelanto de la factura ${inv.id}. Pasa a "Pendiente aprobación banco" (MVP2).`,
-            'EGP aprobó'
-        );
-    }
+    inv.estado = INVOICE_STATES.PENDIENTE_DESEMBOLSO;
+    finishSimulationModalAction(
+        `EGP aprobó el adelanto. La aprobación bancaria es automática: la factura ${inv.id} pasa a "Pendiente de desembolso".`,
+        'EGP aprobó — desembolso automático'
+    );
+    scheduleCoreBankingDisbursement(inv.id);
 });
 
 // EGP rechaza con motivo → Habilitada (actualiza fecha de pago)
@@ -3270,6 +3284,7 @@ function finishSimulationModalAction(message, title) {
     renderCurrentConfirmingFilters();
     closeModal('simulate-modal');
     currentSimulationInvoice = null;
+    currentBulkSimulationInvoices = null;
     currentSimulationMode = 'simulate';
     showCustomAlert(message, title);
 }
@@ -3277,8 +3292,8 @@ function finishSimulationModalAction(message, title) {
 // ====== Transiciones automáticas (simulan agentes externos del diagrama) ======
 
 // Simula la API CORE BANKING. Mayoría de las veces concreta el desembolso (Pendiente
-// de desembolso → Financiada). Con baja probabilidad simula un ERROR y la factura vuelve
-// a "Pendiente aprobación banco" (flecha roja del diagrama) para reintentar.
+// de desembolso → Financiada). Con baja probabilidad simula un ERROR y vuelve a
+// Pendiente aprobación EGP para reintentar (ya no existe aprobación banco manual).
 const CORE_BANKING_DELAY_MS = 2500;
 const CORE_BANKING_ERROR_RATE = 0.15;
 function scheduleCoreBankingDisbursement(invoiceId) {
@@ -3286,10 +3301,10 @@ function scheduleCoreBankingDisbursement(invoiceId) {
         const inv = invoices.find(i => i.id === invoiceId);
         if (!inv || inv.estado !== INVOICE_STATES.PENDIENTE_DESEMBOLSO) return;
         if (Math.random() < CORE_BANKING_ERROR_RATE) {
-            inv.estado = INVOICE_STATES.PENDIENTE_APROBACION_BANCO;
+            inv.estado = INVOICE_STATES.PENDIENTE_APROBACION_EGP;
             renderCurrentConfirmingFilters();
             showCustomAlert(
-                `La API CORE BANKING reportó un ERROR al desembolsar la factura ${inv.id}. La factura vuelve a "Pendiente aprobación banco" para reintentar la operación.`,
+                `La API CORE BANKING reportó un ERROR al desembolsar la factura ${inv.id}. La factura vuelve a "Pendiente aprobación EGP" para reintentar.`,
                 'Error de desembolso'
             );
         } else {

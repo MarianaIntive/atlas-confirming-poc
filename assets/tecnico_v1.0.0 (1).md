@@ -1,6 +1,6 @@
 # Documentación Técnica: Portal de Confirming Banco Atlas (POC)
 
-**Versión documento / POC:** 2.11.0 (`v2.11.0`)  
+**Versión documento / POC:** 2.11.1 (`v2.11.1`)  
 **Estado:** Proof of Concept — iteración activa  
 **Última actualización:** 19 de Mayo, 2026  
 **Versión anterior del documento:** 1.0.0
@@ -287,6 +287,13 @@ Sin cambio sustancial respecto a 1.0.0; ampliar con:
 ---
 
 ## 12. Changelog
+
+### v2.11.1 — 2026-08-10
+
+- **Confirming Simular:** el botón abre el modal de cálculo (ticket) antes de la confirmación; masivo también.
+- **Filtro global ente:** corrige filtrado por tipo (EGP→facturas del EGP; Proveedor→facturas del proveedor) y aplica también a grillas ABM EGP/Proveedor.
+- **Demo Ana Gómez:** opera como Banco ADMIN con todos los permisos visibles/acciones.
+- **Máquina de estados:** se elimina **Pendiente aprobación banco** / Aprobar Banco; la aprobación bancaria es siempre automática tras Aprobar EGP.
 
 ### v2.11.0 — 2026-07-28
 
