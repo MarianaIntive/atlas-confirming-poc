@@ -9,7 +9,7 @@
 | **Fuente funcional** | `Confirming.xlsx` · hoja `CONFIRMING` · 23 filas con contenido (filas 3 a 25), columnas `Issue Type`, `Issue Key`, `STACK`, `Summary`, `OBJETIVO`, `ESCENARIOS`, `DUDAS` |
 | **Fuente de comportamiento FE** | POC `https://marianaintive.github.io/atlas-confirming-poc/` · pantalla **Confirming** · versión `POC v2.11.3` (`version.js`) |
 | **Alcance** | Carga de facturas (FAC), consulta y gestión de facturas (CON), simulación y adelanto (SIM) |
-| **Total** | **25 HU funcionales** · **13 HT (enablers)** · **3 tareas técnicas** · **25 reglas de negocio** · **55 mensajes de UI** · **23 spikes** |
+| **Total** | **25 HU funcionales** · **13 HT (enablers)** · **3 tareas técnicas** · **24 reglas de negocio** · **55 mensajes de UI** · **23 spikes** |
 
 ---
 
@@ -123,7 +123,7 @@ Leyenda de la decisión: **Incluida** = pasa a backlog tal cual · **Incluida (p
 
 | Componente | Rol |
 |------------|-----|
-| **FE — Pantalla Confirming** | Barra de filtros, panel del ente operativo, pestañas FV/FNV/FNO, grilla seleccionable, botonera global (Habilitar / Bloquear / Simular / Cargar Factura), botonera por fila, modales (alta, carga masiva y su resultado, editar fecha de pago, simulación / aprobación EGP, confirmaciones y avisos). |
+| **FE — Pantalla Confirming** | Barra de filtros, cabecera de información financiera del ente, pestañas FV/FNV/FNO, grilla seleccionable, botonera global (Habilitar / Bloquear / Simular / Cargar Factura), botonera por fila, modales (alta, carga masiva y su resultado, editar fecha de pago, simulación / aprobación EGP, confirmaciones y avisos). |
 | **BFF** | Orquesta las llamadas del FE, compone la grilla, dispara notificaciones. |
 | **BE / Core de negocio** | Persistencia de facturas, máquina de estados, cálculo financiero, límites crediticios. |
 | **API CORE BANKING** | Desembolso del adelanto y relación cuenta préstamo ↔ factura. |
@@ -167,18 +167,17 @@ Leyenda de la decisión: **Incluida** = pasa a backlog tal cual · **Incluida (p
 | **RN-C11** | Resolución de la aprobación del EGP: **Aprueba** → `Pendiente de desembolso` (la aprobación bancaria es automática) · **Rechaza con motivo** → se pide nueva fecha de pago y la factura vuelve a `Habilitada` o cae en `NO ELEGIBLE` según `RN-C01` · **Rechaza sin motivo** → `Bloqueada`. | POC | Sí |
 | **RN-C12** | Respuesta de CORE BANKING: éxito → `Financiada`; error → la factura **vuelve a `Pendiente aprobación EGP`** para reintentar (reversión automática). | Excel `SIM-03` + POC | Sí (mock: 2,5 s de latencia y 15 % de error) |
 | **RN-C13** | La grilla se agrupa en tres pestañas por estado (ver §3.3). Una factura aparece en una sola pestaña. | Excel `CON-01` + POC | Sí |
-| **RN-C14** | Existe un **filtro global por ente operativo** en la barra superior. Con un EGP seleccionado se ven las facturas cuyo EGP coincide; con un Proveedor, aquellas cuyo Proveedor coincide; con «Todos los entes» no se filtra y el panel informativo se oculta. | POC | Sí |
-| **RN-C15** | La **fecha de pago** solo es editable en los estados `NO ELEGIBLE`, `Pendiente`, `Habilitada` y `Bloqueada`. | POC | Sí (el Excel pide el botón «siempre visible y activo» → `SPK-C03`) |
-| **RN-C16** | **Eliminar** exige confirmación explícita y es irreversible desde la UI. | Excel `CON-02` / `CON-03b` + POC | Sí |
-| **RN-C17** | Carga masiva: son obligatorios `Nro. Factura`, `Empresa (EGP)`, `Proveedor`, `Fecha emisión`, `Fecha vencimiento`, `Moneda` y `Monto` (numérico > 0). La `Fecha de pago` ausente se completa con el vencimiento. Las filas que incumplen **no se cargan** y se informan agrupadas por motivo; el resto sí se carga (procesamiento parcial). | POC | Sí |
-| **RN-C18** | Monedas operables: **GS** (guaraníes) y **USD**. En carga masiva se aceptan alias (`PYG`, `GUARANIES`, `GUARANÍES` → `GS`; `DOLAR`, `DÓLAR`, `DOLARES`, `DÓLARES` → `USD`). La moneda de la fila debe estar habilitada para el EGP. | Excel `FAC-04` + POC | Sí |
-| **RN-C19** | Formato de fecha en toda la pantalla: **`dd-mm-yyyy`**. Se aceptan además `dd/mm/yyyy` y `dd.mm.yyyy` en la entrada; el almacenamiento es ISO `yyyy-mm-dd`. | POC | Sí |
-| **RN-C20** | El **límite de crédito a mostrar** es `límite de crédito de la API − límite freezado`. Al crear una simulación se **freeza** el importe correspondiente y se descuenta del límite total del EGP. | Excel `CON-07` y `SIM-01` | **No** — la POC muestra el límite estático y no freeza nada → `CON-07.3`, `SIM-01.4`, `SIM-01.5` |
-| **RN-C21** | El usuario que **solicita** el adelanto no puede ser el mismo que **cargó** la factura (segregación de funciones). | Excel `SIM-03` | **No** implementada en la POC |
-| **RN-C22** | La generación del adelanto solo se admite **antes de las 17 hs**. | Excel `SIM-03` | **No** implementada en la POC |
-| **RN-C23** | Existe un **límite de tiempo** (n días configurables) entre la aprobación del EGP y la solicitud del adelanto; superado, el adelanto se bloquea por expiración. | Excel `SIM-02` | **No** implementada en la POC |
-| **RN-C24** | El EGP y el Proveedor asociados a la factura deben **existir y estar activos** al momento de guardar. | Excel `FAC-01` y `FAC-02` | **No** implementada en la POC |
-| **RN-C25** | En todo cálculo mostrado en el modal de simulación debe figurar una leyenda de que **los valores simulados son estimativos**. | Excel `SIM-01` (nota al pie) | **No** implementada en la POC |
+| **RN-C14** | La **fecha de pago** solo es editable en los estados `NO ELEGIBLE`, `Pendiente`, `Habilitada` y `Bloqueada`. | POC | Sí (el Excel pide el botón «siempre visible y activo» → `SPK-C03`) |
+| **RN-C15** | **Eliminar** exige confirmación explícita y es irreversible desde la UI. | Excel `CON-02` / `CON-03b` + POC | Sí |
+| **RN-C16** | Carga masiva: son obligatorios `Nro. Factura`, `Empresa (EGP)`, `Proveedor`, `Fecha emisión`, `Fecha vencimiento`, `Moneda` y `Monto` (numérico > 0). La `Fecha de pago` ausente se completa con el vencimiento. Las filas que incumplen **no se cargan** y se informan agrupadas por motivo; el resto sí se carga (procesamiento parcial). | POC | Sí |
+| **RN-C17** | Monedas operables: **GS** (guaraníes) y **USD**. En carga masiva se aceptan alias (`PYG`, `GUARANIES`, `GUARANÍES` → `GS`; `DOLAR`, `DÓLAR`, `DOLARES`, `DÓLARES` → `USD`). La moneda de la fila debe estar habilitada para el EGP. | Excel `FAC-04` + POC | Sí |
+| **RN-C18** | Formato de fecha en toda la pantalla: **`dd-mm-yyyy`**. Se aceptan además `dd/mm/yyyy` y `dd.mm.yyyy` en la entrada; el almacenamiento es ISO `yyyy-mm-dd`. | POC | Sí |
+| **RN-C19** | El **límite de crédito a mostrar** es `límite de crédito de la API − límite freezado`. Al crear una simulación se **freeza** el importe correspondiente y se descuenta del límite total del EGP. | Excel `CON-07` y `SIM-01` | **No** — la POC muestra el límite estático y no freeza nada → `CON-07.3`, `SIM-01.4`, `SIM-01.5` |
+| **RN-C20** | El usuario que **solicita** el adelanto no puede ser el mismo que **cargó** la factura (segregación de funciones). | Excel `SIM-03` | **No** implementada en la POC |
+| **RN-C21** | La generación del adelanto solo se admite **antes de las 17 hs**. | Excel `SIM-03` | **No** implementada en la POC |
+| **RN-C22** | Existe un **límite de tiempo** (n días configurables) entre la aprobación del EGP y la solicitud del adelanto; superado, el adelanto se bloquea por expiración. | Excel `SIM-02` | **No** implementada en la POC |
+| **RN-C23** | El EGP y el Proveedor asociados a la factura deben **existir y estar activos** al momento de guardar. | Excel `FAC-01` y `FAC-02` | **No** implementada en la POC |
+| **RN-C24** | En todo cálculo mostrado en el modal de simulación debe figurar una leyenda de que **los valores simulados son estimativos**. | Excel `SIM-01` (nota al pie) | **No** implementada en la POC |
 
 ---
 
@@ -204,7 +203,7 @@ Todos los textos marcados como **literal POC** están transcriptos exactamente c
 | `MSG-C12` | Resultado — bloque error | — | `No cargadas — información incompleta ({n})` | literal POC |
 | `MSG-C13` | Resultado — bloque error | — | `No cargadas — moneda no habilitada por el ente ({n})` · detalle por fila: `{id} — moneda {moneda} no habilitada para {ente} (permitidas: {lista})` | literal POC |
 | `MSG-C14` | Resultado — vacío | — | `El archivo no contiene filas para procesar.` | literal POC |
-| `MSG-C15` | Error | Aviso | Mensaje de EGP/Proveedor inexistente o inactivo al guardar la factura. | **pendiente** (`RN-C24`) |
+| `MSG-C15` | Error | Aviso | Mensaje de EGP/Proveedor inexistente o inactivo al guardar la factura. | **pendiente** (`RN-C23`) |
 
 ### 5.2 Consulta y gestión de la grilla
 
@@ -252,11 +251,11 @@ Todos los textos marcados como **literal POC** están transcriptos exactamente c
 | `MSG-C40` | Éxito | Solicitud enviada al EGP / Simulación masiva | `La solicitud de adelanto para la factura {id} fue enviada al EGP. Estado: "Pendiente aprobación EGP".` · `{n} facturas enviadas a aprobación EGP.` | literal POC |
 | `MSG-C41` | Error | Error | `No se pudo abrir el modal de simulación.` | literal POC |
 | `MSG-C42` | Tooltip | — | `Moneda definida en la factura` · `Monto total de la selección` · `Monto del adelanto` · `Este EGP opera en múltiples monedas` · `Moneda única habilitada para este participante` | literal POC |
-| `MSG-C43` | Leyenda obligatoria | — | Leyenda de que los importes del modal de simulación **son estimativos**. | **pendiente** (`RN-C25`) |
-| `MSG-C44` | Advertencia | — | Aviso de que una o más facturas quedaron deshabilitadas por **exceder el límite de crédito del EGP**. | **pendiente** (`RN-C20`) |
-| `MSG-C45` | Error | — | Aviso de **expiración**: pasaron más de *n* días desde la aprobación del EGP. | **pendiente** (`RN-C23`) |
-| `MSG-C46` | Error | — | Aviso de **segregación de funciones**: el solicitante del adelanto es quien cargó la factura. | **pendiente** (`RN-C21`) |
-| `MSG-C47` | Error | — | Aviso de **corte horario**: no se admiten solicitudes de adelanto después de las 17 hs. | **pendiente** (`RN-C22`) |
+| `MSG-C43` | Leyenda obligatoria | — | Leyenda de que los importes del modal de simulación **son estimativos**. | **pendiente** (`RN-C24`) |
+| `MSG-C44` | Advertencia | — | Aviso de que una o más facturas quedaron deshabilitadas por **exceder el límite de crédito del EGP**. | **pendiente** (`RN-C19`) |
+| `MSG-C45` | Error | — | Aviso de **expiración**: pasaron más de *n* días desde la aprobación del EGP. | **pendiente** (`RN-C22`) |
+| `MSG-C46` | Error | — | Aviso de **segregación de funciones**: el solicitante del adelanto es quien cargó la factura. | **pendiente** (`RN-C20`) |
+| `MSG-C47` | Error | — | Aviso de **corte horario**: no se admiten solicitudes de adelanto después de las 17 hs. | **pendiente** (`RN-C21`) |
 
 ### 5.6 Aprobación / rechazo del EGP y desembolso
 
@@ -291,7 +290,7 @@ Tabla de transiciones que sirve de base a `CON-09.1`, `CON-09.2`, `CON-09.3` y `
 | T-10 | `Pendiente aprobación EGP` | `Bloqueada` | EGP rechaza sin motivo | M | `RN-C11` |
 | T-11 | `Pendiente de desembolso` | `Financiada` | CORE BANKING confirma el desembolso | A | `RN-C12` |
 | T-12 | `Pendiente de desembolso` | `Pendiente aprobación EGP` | CORE BANKING devuelve error (reversión automática) | A | `RN-C12` |
-| T-13 | `Pendiente`, `Habilitada`, `Bloqueada` | `NO ELEGIBLE` | Edición de la fecha de pago a menos de 30 días | M → A | `RN-C01`, `RN-C15` |
+| T-13 | `Pendiente`, `Habilitada`, `Bloqueada` | `NO ELEGIBLE` | Edición de la fecha de pago a menos de 30 días | M → A | `RN-C01`, `RN-C14` |
 | T-14 | `NO ELEGIBLE` | `Habilitada` | Edición de la fecha de pago a 30 días o más | M → A | `RN-C01` |
 | T-15 | Cualquier estado operable | `Vencida` | Fecha de vencimiento documental dentro del umbral definido por el Excel | A | `CON-09.2` · **no implementado en la POC** · ver `SPK-C01` |
 
@@ -336,7 +335,7 @@ Es la puerta de entrada del negocio: sin factura cargada no hay habilitación, n
 4. **[Alternativo]** Al informar la `Fecha Vencimiento`, la `Fecha de Pago` se autocompleta con ese mismo valor mientras el usuario no la haya editado manualmente (`RN-C02`); el campo muestra la ayuda `MSG-C05`.
 5. **[Error / validación]** Si falta `Nro. Factura`, `Fecha Emisión`, `Fecha Vencimiento`, `Fecha de Pago` o `Monto`, no se registra nada y se muestra `MSG-C02`.
 6. **[Error / validación]** Si la `Fecha de Pago` está a menos de 30 días de hoy, la factura **se registra igual** pero en estado `NO ELEGIBLE` y se informa con `MSG-C03` (`RN-C01`); queda visible en la pestaña **Facturas No Operables**.
-7. **[Alternativo]** Las fechas se ingresan y se muestran en formato `dd-mm-yyyy` (`RN-C19`).
+7. **[Alternativo]** Las fechas se ingresan y se muestran en formato `dd-mm-yyyy` (`RN-C18`).
 8. **[Alternativo]** Al cancelar o cerrar el modal no se registra ninguna factura y la grilla queda intacta.
 
 #### Escenarios BDD
@@ -422,7 +421,7 @@ Evita facturas huérfanas que bloquean el circuito más adelante (al simular o a
 2. **[Error / validación]** Si el EGP no existe o no está activo, la factura **no** se registra y se muestra `MSG-C15` indicando el ente y el motivo.
 3. **[Error / validación]** Si el Proveedor no existe o no está activo, la factura **no** se registra y se muestra `MSG-C15` indicando el ente y el motivo.
 4. **[Error / validación]** Si ambos entes son inválidos, el mensaje enumera los dos.
-5. **[Alternativo]** En carga masiva la validación se aplica **por fila**: las filas con ente inválido no se cargan y se informan en un bloque propio del modal de resultado, junto a «incompletas» y «moneda no habilitada» (`RN-C17`).
+5. **[Alternativo]** En carga masiva la validación se aplica **por fila**: las filas con ente inválido no se cargan y se informan en un bloque propio del modal de resultado, junto a «incompletas» y «moneda no habilitada» (`RN-C16`).
 6. **[Error / validación]** Si el servicio de entes no responde, la carga se rechaza con un mensaje de error de servicio y la operación queda reintentable; nunca se registra la factura «a ciegas».
 
 #### Escenarios BDD
@@ -459,7 +458,7 @@ Característica: Validación de EGP y Proveedor al guardar una factura
 
 #### Fuera de alcance
 - Alta o modificación de entes: pertenece a la épica ABM.
-- Bloqueo preventivo de la pantalla completa cuando el ente operativo está inactivo.
+- Bloqueo preventivo de la pantalla completa cuando el EGP o el Proveedor están inactivos.
 
 #### Notas / preguntas abiertas
 - «Activo» debe mapearse contra los estados del ABM (`Pendiente de Autorización`, `Autorizado`, `Activo`, `Bloqueado`): ¿un ente `Autorizado` pero no `Activo` habilita la carga? → `SPK-C10`.
@@ -567,8 +566,8 @@ Es el modo de carga real del volumen del negocio. El informe de resultado por mo
 3. **[Alternativo]** Las cabeceras se reconocen sin distinguir mayúsculas, tildes ni signos de puntuación, y se aceptan alias equivalentes (por ejemplo `Nro Factura`, `Empresa`, `EGP`, `Vencimiento`, `Fecha pago`, `Estado`).
 4. **[Alternativo]** La `Fecha de pago` ausente se completa con la `Fecha vencimiento` (`RN-C02`); el `Estado inicial` distinto de `Habilitada` o `Bloqueada` se normaliza a `Pendiente` (`RN-C03`).
 5. **[Alternativo]** Se aceptan montos con separadores en formato español (`1.500.000,50`) e inglés (`1,500,000.50`), y fechas en `dd-mm-yyyy`, `dd/mm/yyyy` e ISO.
-6. **[Error / validación]** Las filas sin alguno de los campos obligatorios, o con monto no numérico o menor o igual a cero, **no se cargan** y se listan en el bloque `MSG-C12`; se identifican por número de factura o, si no lo tienen, por número de fila (`RN-C17`).
-7. **[Error / validación]** Las filas cuya moneda no está habilitada para el EGP **no se cargan** y se listan en el bloque `MSG-C13`, indicando la moneda enviada y las permitidas (`RN-C18`).
+6. **[Error / validación]** Las filas sin alguno de los campos obligatorios, o con monto no numérico o menor o igual a cero, **no se cargan** y se listan en el bloque `MSG-C12`; se identifican por número de factura o, si no lo tienen, por número de fila (`RN-C16`).
+7. **[Error / validación]** Las filas cuya moneda no está habilitada para el EGP **no se cargan** y se listan en el bloque `MSG-C13`, indicando la moneda enviada y las permitidas (`RN-C17`).
 8. **[Error / validación]** Las filas con EGP o Proveedor inexistente o inactivo no se cargan (`FAC-01.2`).
 9. **[Feliz]** Al terminar se abre el modal de resultado con el título correspondiente y el resumen `MSG-C10`: total de filas procesadas y cantidad de cargadas, incompletas y con moneda inválida.
 10. **[Alternativo]** El bloque de cargadas lista hasta 15 números de factura y resume el resto con `… y {n} facturas más` (`MSG-C11`); los bloques de error listan todas las filas con scroll.
@@ -707,7 +706,7 @@ Característica: Alta de factura por escaneo
 | **Prioridad sugerida** | Must |
 | **Depende de** | `FAC-01.1`, `FAC-03` (monedas habilitadas del ente) |
 | **Habilita** | `SIM-01.1`, `SIM-01.2` (la moneda condiciona la combinatoria de la simulación múltiple) |
-| **Pantalla POC** | Confirming → modal **Cargar Nueva Factura** → campo **Moneda**; panel del ente operativo (badges de monedas) |
+| **Pantalla POC** | Confirming → modal **Cargar Nueva Factura** → campo **Moneda** |
 
 #### Historia
 Como **operador de carga del EGP**
@@ -725,9 +724,9 @@ Los EGP del portafolio operan en más de una moneda (la propia POC modela EGP co
 1. **[Feliz]** El formulario de carga individual tiene un selector de `Moneda` con las opciones `GS (Guaraníes)` y `USD (Dólares)`.
 2. **[Feliz]** La factura se registra con la moneda elegida y la grilla la muestra formateada según esa moneda.
 3. **[Alternativo]** El selector solo ofrece las monedas **habilitadas para el ente**; si el ente tiene una sola moneda habilitada, queda preseleccionada y de solo lectura.
-4. **[Error / validación]** En carga masiva, una fila con moneda no habilitada para el EGP no se carga y se informa con `MSG-C13` (`RN-C18`).
+4. **[Error / validación]** En carga masiva, una fila con moneda no habilitada para el EGP no se carga y se informa con `MSG-C13` (`RN-C17`).
 5. **[Alternativo]** Se aceptan los alias de moneda en carga masiva (`PYG`/`GUARANIES`/`GUARANÍES` → `GS`; `DOLAR`/`DOLARES` → `USD`).
-6. **[Alternativo]** Al seleccionar un ente en la barra superior, el panel informativo muestra las monedas habilitadas de ese ente.
+6. **[Alternativo]** La cabecera de información del ente muestra las monedas habilitadas del EGP (`CON-07.1`).
 7. **[Alternativo]** En el modal de simulación, la moneda se toma de la factura y no es editable salvo que el EGP opere en varias monedas (`MSG-C42`).
 
 #### Escenarios BDD
@@ -797,13 +796,12 @@ Es la pantalla de trabajo diaria del producto: concentra la visión de cartera d
 
 #### Criterios de aceptación
 1. **[Feliz]** La grilla muestra, por factura y en este orden: casilla de selección, `Nro. Factura`, `EGP (Empresa)`, `Proveedor`, `Emisión`, `Vencimiento`, `Fecha de Pago`, `Monto`, `Estado`, acción de eliminar y columna `Acciones`.
-2. **[Feliz]** Las fechas se muestran en `dd-mm-yyyy` (`RN-C19`) y el monto se formatea según la moneda de la factura (`RN-C18`).
+2. **[Feliz]** Las fechas se muestran en `dd-mm-yyyy` (`RN-C18`) y el monto se formatea según la moneda de la factura (`RN-C17`).
 3. **[Feliz]** El estado se muestra como etiqueta con el literal exacto del estado (`Pendiente`, `Habilitada`, `Bloqueada`, `Pendiente aprobación EGP`, `Pendiente de desembolso`, `Financiada`, `Vencida`, `NO ELEGIBLE`) y con un color distintivo por estado.
-4. **[Alternativo]** Si no hay resultados para la combinación de pestaña, filtros y ente operativo, la grilla muestra `MSG-C16` en lugar de filas.
-5. **[Alternativo]** Con un ente seleccionado en la barra superior, la grilla solo muestra las facturas de ese ente: si es EGP se compara contra el EGP de la factura y si es Proveedor contra el Proveedor (`RN-C14`).
-6. **[Alternativo]** Con «Todos los entes» seleccionado no se aplica ese filtro y el panel informativo del ente permanece oculto.
-7. **[Alternativo]** Tras cualquier acción que cambie una factura (alta, habilitar, bloquear, editar fecha, eliminar, avance de estado), la grilla se refresca conservando la pestaña, los filtros y la búsqueda vigentes.
-8. **[Alternativo]** La selección de facturas se conserva al cambiar filtros o búsqueda, y se depura automáticamente de las facturas que ya no existen.
+4. **[Alternativo]** Si no hay resultados para la combinación de pestaña y filtros aplicados, la grilla muestra `MSG-C16` en lugar de filas.
+5. **[Alternativo]** El usuario solo ve las facturas que le corresponden según su ente y su dominio: la visibilidad la resuelve el backend (`CON-03a`, AC 3) y no un selector de la pantalla.
+6. **[Alternativo]** Tras cualquier acción que cambie una factura (alta, habilitar, bloquear, editar fecha, eliminar, avance de estado), la grilla se refresca conservando la pestaña, los filtros y la búsqueda vigentes.
+7. **[Alternativo]** La selección de facturas se conserva al cambiar filtros o búsqueda, y se depura automáticamente de las facturas que ya no existen.
 
 #### Escenarios BDD
 ```gherkin
@@ -821,11 +819,10 @@ Característica: Grilla de facturas
     Entonces veo el mensaje MSG-C16
     Y la grilla no muestra filas
 
-  Escenario: Filtro global por ente
-    Dado que en la barra superior selecciono el EGP "Retail S.A."
-    Cuando se refresca la grilla
+  Escenario: Visibilidad acotada al ente del usuario
+    Dado que soy un usuario del EGP "Retail S.A."
+    Cuando se carga la grilla
     Entonces solo veo facturas cuyo EGP es "Retail S.A."
-    Y se muestra el panel informativo de ese ente
 ```
 
 #### Fuera de alcance
@@ -872,7 +869,7 @@ Con carteras de cientos de facturas, el filtrado es lo que hace usable la pantal
 1. **[Feliz]** El campo **Buscar** filtra a medida que se escribe por `Nro. Factura`, razón social del **EGP** o razón social del **Proveedor**, con coincidencia parcial e indiferente a mayúsculas y minúsculas en los nombres.
 2. **[Feliz]** El filtro **Estado** ofrece `Todos los Estados` más los ocho estados de la máquina y deja solo las facturas en el estado elegido.
 3. **[Feliz]** Los filtros **Fecha de Vencimiento** y **Fecha de Pago** aceptan `dd-mm-yyyy` y dejan solo las facturas con esa fecha exacta.
-4. **[Alternativo]** Los filtros se combinan entre sí y **se combinan además con la pestaña activa y con el ente operativo** de la barra superior.
+4. **[Alternativo]** Los filtros se combinan entre sí y **se combinan además con la pestaña activa**.
 5. **[Alternativo]** Al vaciar un filtro, ese criterio deja de aplicarse sin necesidad de recargar la pantalla.
 6. **[Alternativo]** Si la combinación no arroja resultados se muestra `MSG-C16`.
 7. **[Error / validación]** Una fecha mal escrita no rompe la grilla: simplemente no arroja coincidencias.
@@ -949,7 +946,7 @@ Separa la cartera accionable de la histórica y de la que requiere corrección, 
 3. **[Feliz]** **Facturas No Vigentes** lista exclusivamente `Financiada` y `Vencida`.
 4. **[Feliz]** **Facturas No Operables** lista exclusivamente `NO ELEGIBLE`.
 5. **[Alternativo]** Una factura aparece en **una sola** pestaña a la vez (`RN-C13`).
-6. **[Alternativo]** Al cambiar de pestaña se conservan los filtros, la búsqueda y el ente operativo, y se recalcula el contenido de la grilla.
+6. **[Alternativo]** Al cambiar de pestaña se conservan los filtros y la búsqueda, y se recalcula el contenido de la grilla.
 7. **[Alternativo]** Cuando una acción cambia el estado de una factura y esa factura deja de pertenecer a la pestaña activa, la pantalla lleva al usuario a la pestaña donde la factura quedó, de modo que pueda verificar el resultado (por ejemplo al pasar a `NO ELEGIBLE` por edición de fecha de pago).
 8. **[Alternativo]** La pestaña activa se indica visualmente y es accesible por teclado con el rol de pestaña correspondiente.
 
@@ -1071,7 +1068,7 @@ Característica: Botonera de acciones por factura
 - Acción de reversión de factura (aparece en el catálogo de permisos pero no en el Excel) → §11.
 
 #### Notas / preguntas abiertas
-- **Divergencia con la POC:** el Excel pide **Editar Fecha de Pago siempre visible y activo**; la POC solo lo ofrece en `NO ELEGIBLE`, `Pendiente`, `Habilitada` y `Bloqueada` (`RN-C15`). Hay que decidir si en `Pendiente aprobación EGP`, `Pendiente de desembolso`, `Financiada` y `Vencida` el botón se oculta, se muestra deshabilitado con motivo, o se habilita → `SPK-C03`.
+- **Divergencia con la POC:** el Excel pide **Editar Fecha de Pago siempre visible y activo**; la POC solo lo ofrece en `NO ELEGIBLE`, `Pendiente`, `Habilitada` y `Bloqueada` (`RN-C14`). Hay que decidir si en `Pendiente aprobación EGP`, `Pendiente de desembolso`, `Financiada` y `Vencida` el botón se oculta, se muestra deshabilitado con motivo, o se habilita → `SPK-C03`.
 - **Divergencia de texto:** el Excel pide el literal `"Desembolso en curso..."`; la POC muestra `CORE BANKING desembolsando…`. Definir el texto definitivo del producto.
 - El Excel pide Eliminar «siempre visible y activo», lo que incluye facturas `Financiada`. Confirmar que el negocio realmente quiere permitir eliminar una factura ya desembolsada → `SPK-C04`.
 
@@ -1113,7 +1110,7 @@ La carga manual y masiva genera errores; sin baja, la cartera se ensucia y se di
 3. **[Alternativo]** Al cancelar o cerrar el modal, la factura permanece intacta y no se ejecuta ninguna acción.
 4. **[Alternativo]** La acción está disponible en toda la grilla, independientemente de la pestaña y del estado de la factura (`CON-02`, AC 1).
 5. **[Error / validación]** Si la factura ya no existe (por ejemplo, eliminada en otra sesión), se informa el error y la grilla se refresca sin romper la pantalla.
-6. **[Alternativo]** La eliminación se registra en auditoría con usuario, fecha y hora (`RN-C16`).
+6. **[Alternativo]** La eliminación se registra en auditoría con usuario, fecha y hora (`RN-C15`).
 
 #### Escenarios BDD
 ```gherkin
@@ -1190,7 +1187,7 @@ Es el único mecanismo que devuelve al circuito una factura `NO ELEGIBLE`. Sin �
 7. **[Alternativo]** Si la factura ya estaba en `NO ELEGIBLE` y la nueva fecha sigue sin cumplir el umbral, se guarda sin confirmación adicional y se informa `MSG-C27`.
 8. **[Error / validación]** Si la fecha está vacía o mal formada, no se guarda nada y se muestra `MSG-C24`.
 9. **[Alternativo]** Al cancelar, la fecha de pago original se mantiene.
-10. **[Alternativo]** La acción está disponible en los estados definidos por `RN-C15` (ver la divergencia con el Excel en `SPK-C03`).
+10. **[Alternativo]** La acción está disponible en los estados definidos por `RN-C14` (ver la divergencia con el Excel en `SPK-C03`).
 
 #### Escenarios BDD
 ```gherkin
@@ -1325,7 +1322,7 @@ Característica: Modal de aprobación del EGP
 | **Prioridad sugerida** | Must |
 | **Depende de** | `CON-08` (GET/obtenerInfoEnte — información financiera) |
 | **Habilita** | `CON-07.3`, `SIM-01.4`, `SIM-05.1` |
-| **Pantalla POC** | Confirming → panel del ente operativo (`Ente seleccionado`) |
+| **Pantalla POC** | Confirming → cabecera de información del ente |
 
 #### Historia
 Como **aprobador del EGP**
@@ -1340,29 +1337,32 @@ Sin límite y tasas a la vista, la aprobación se hace a ciegas y se aprueban op
 > `ESCENARIOS`: -Escenario cabecera de información financiera del EGP: RUC, Razón Social, Limites, Tasas
 
 #### Criterios de aceptación
-1. **[Feliz]** Al seleccionar un EGP en el selector de ente de la barra superior, se muestra un panel de información con el rótulo «Ente seleccionado».
-2. **[Feliz]** El panel muestra, como mínimo: **Razón Social**, **RUC**, **Límite Crediticio**, **Tasa de Interés (TNA)**, **Comisión** e **IVA**, más la indicación de que el ente es un EGP.
-3. **[Feliz]** El panel muestra las **monedas habilitadas** del ente.
-4. **[Alternativo]** El límite crediticio se muestra formateado como importe; si el ente no tiene línea asignada se muestra un guion.
-5. **[Alternativo]** Con «Todos los entes» seleccionado, el panel se oculta y la grilla ocupa su lugar.
-6. **[Alternativo]** Los datos provienen del servicio de entes (`CON-08`) y se refrescan al cambiar de ente.
-7. **[Error / validación]** Si el servicio no responde, el panel informa que la información financiera no está disponible en lugar de mostrar valores en cero.
+1. **[Feliz]** La pantalla Confirming presenta una **cabecera de información financiera del EGP** al que pertenecen las facturas que el usuario está gestionando.
+2. **[Feliz]** La cabecera muestra, como mínimo: **Razón Social**, **RUC**, **Límite Crediticio**, **Tasa de Interés (TNA)**, **Comisión** e **IVA**, más la indicación de que el ente es un EGP.
+3. **[Feliz]** La cabecera muestra las **monedas habilitadas** del EGP.
+4. **[Alternativo]** El límite crediticio se muestra formateado como importe; si el EGP no tiene línea asignada se muestra un guion.
+5. **[Alternativo]** La misma información está disponible al evaluar un adelanto concreto, tomando el EGP de la factura en cuestión (`CON-05`).
+6. **[Alternativo]** Los datos provienen del servicio de entes (`CON-08`) y se refrescan cada vez que se recarga la información del EGP.
+7. **[Error / validación]** Si el servicio no responde, la cabecera informa que la información financiera no está disponible en lugar de mostrar valores en cero.
 
 #### Escenarios BDD
 ```gherkin
 Característica: Cabecera de información financiera del EGP
   Antecedentes:
-    Dado que estoy en la pantalla "Confirming"
+    Dado que soy aprobador del EGP "Retail S.A."
+    Y estoy en la pantalla "Confirming"
 
-  Escenario: Panel del EGP seleccionado
-    Cuando selecciono el EGP "Retail S.A." en el selector de ente
-    Entonces veo el panel "Ente seleccionado"
+  Escenario: Información financiera del EGP
+    Cuando se carga la pantalla
+    Entonces veo la cabecera de información financiera de "Retail S.A."
     Y muestra la razón social, el RUC, el límite crediticio, la TNA, la comisión y el IVA
-    Y muestra las monedas habilitadas del ente
+    Y muestra las monedas habilitadas del EGP
 
-  Escenario: Sin ente seleccionado
-    Cuando selecciono "Todos los entes"
-    Entonces el panel de información no se muestra
+  Escenario: Información no disponible
+    Dado que el servicio de entes no responde
+    Cuando se carga la pantalla
+    Entonces la cabecera informa que la información financiera no está disponible
+    Y no muestra importes en cero
 ```
 
 #### Fuera de alcance
@@ -1391,7 +1391,7 @@ Característica: Cabecera de información financiera del EGP
 | **Prioridad sugerida** | Should |
 | **Depende de** | `CON-08` |
 | **Habilita** | `SIM-05.1`, `SIM-05.2` |
-| **Pantalla POC** | Confirming → panel del ente operativo *(los datos de créditos activos y morosidad no existen en la POC)* |
+| **Pantalla POC** | Confirming → cabecera de información del ente *(los datos de créditos activos y morosidad no existen en la POC)* |
 
 #### Historia
 Como **aprobador del EGP**
@@ -1405,28 +1405,29 @@ Traslada al momento de la decisión información de riesgo que hoy no está en p
 > `ESCENARIOS`: -Escenario cabecera de información financiera del Proveedor: RUC, Razón Social, creditos activos, estado de morosidad
 
 #### Criterios de aceptación
-1. **[Feliz]** Al seleccionar un Proveedor en el selector de ente, el panel muestra **Razón Social**, **RUC**, **créditos activos** y **estado de morosidad**, además de la indicación de que el ente es un Proveedor.
+1. **[Feliz]** Al evaluar el adelanto de una factura, se muestra la **cabecera de información financiera del Proveedor de esa factura** con **Razón Social**, **RUC**, **créditos activos** y **estado de morosidad**.
 2. **[Feliz]** El **estado de morosidad** se muestra de forma destacada y con un indicador visual que permita identificarlo de un vistazo.
 3. **[Alternativo]** Los créditos activos se expresan como cantidad y monto total.
-4. **[Alternativo]** La misma información del Proveedor de la factura está disponible al evaluar un adelanto, sin necesidad de cambiar el ente operativo.
-5. **[Alternativo]** Si el Proveedor no tiene créditos activos, se muestra explícitamente «sin créditos activos» en lugar de un panel vacío.
-6. **[Error / validación]** Si el servicio no devuelve la información de riesgo, el panel lo indica y **no** se asume que el proveedor está al día.
+4. **[Alternativo]** La información se obtiene del Proveedor de la factura en cuestión, sin que el usuario tenga que cambiar de contexto ni salir de la pantalla.
+5. **[Alternativo]** Si el Proveedor no tiene créditos activos, se muestra explícitamente «sin créditos activos» en lugar de un espacio vacío.
+6. **[Error / validación]** Si el servicio no devuelve la información de riesgo, la cabecera lo indica y **no** se asume que el proveedor está al día.
 
 #### Escenarios BDD
 ```gherkin
 Característica: Cabecera de información financiera del Proveedor
   Antecedentes:
-    Dado que estoy en la pantalla "Confirming"
+    Dado que soy aprobador del EGP
+    Y estoy en la pantalla "Confirming"
 
-  Escenario: Panel del Proveedor seleccionado
-    Cuando selecciono el proveedor "Tech Solutions S.A." en el selector de ente
+  Escenario: Información del Proveedor de la factura
+    Cuando evalúo el adelanto de una factura del proveedor "Tech Solutions S.A."
     Entonces veo su razón social y su RUC
     Y veo la cantidad y el monto de sus créditos activos
     Y veo su estado de morosidad
 
   Escenario: Proveedor en mora
     Dado que el proveedor "Limpieza Total SRL" está en mora
-    Cuando lo selecciono en el selector de ente
+    Cuando evalúo el adelanto de una de sus facturas
     Entonces el estado de morosidad se muestra destacado
 ```
 
@@ -1435,7 +1436,7 @@ Característica: Cabecera de información financiera del Proveedor
 - Historial de créditos del Proveedor.
 
 #### Notas / preguntas abiertas
-- **Gap de POC:** el panel actual muestra para el Proveedor los mismos campos que para el EGP (límite, TNA, comisión, IVA) y **no** tiene créditos activos ni morosidad. Hay que definir el origen de esos dos datos (¿CORE? ¿buró?) → `SPK-C18`.
+- **Gap de POC:** la cabecera actual muestra para el Proveedor los mismos campos que para el EGP (límite, TNA, comisión, IVA) y **no** tiene créditos activos ni morosidad. Hay que definir el origen de esos dos datos (¿CORE? ¿buró?) → `SPK-C18`.
 - Definir qué se considera «crédito activo»: solo adelantos del confirming o toda la exposición del cliente con el banco.
 
 #### Chequeo INVEST
@@ -1456,7 +1457,7 @@ Característica: Cabecera de información financiera del Proveedor
 | **Prioridad sugerida** | Must |
 | **Depende de** | `CON-08`, `SIM-01.5` (origen del freeze), `SIM-03` (re-cálculo del límite) |
 | **Habilita** | `SIM-01.4` |
-| **Pantalla POC** | Confirming → panel del ente operativo *(cálculo no implementado en la POC)* |
+| **Pantalla POC** | Confirming → cabecera de información del ente *(cálculo no implementado en la POC)* |
 
 #### Historia
 Como **aprobador del EGP**
@@ -1471,23 +1472,23 @@ Un límite «bruto» que ignora las operaciones ya comprometidas produce sobre-a
 > `ESCENARIOS`: -Escenario Calculo de Limite de credito a mostrar = limite de credito obtenido desde la API - Limite freezado
 
 #### Criterios de aceptación
-1. **[Feliz]** El **límite de crédito a mostrar** se calcula como `límite de crédito devuelto por la API − límite freezado` (`RN-C20`).
-2. **[Feliz]** El panel muestra los tres valores de forma diferenciada: **límite total**, **freezado** y **disponible**, de modo que el usuario entienda de dónde sale el número.
+1. **[Feliz]** El **límite de crédito a mostrar** se calcula como `límite de crédito devuelto por la API − límite freezado` (`RN-C19`).
+2. **[Feliz]** La cabecera muestra los tres valores de forma diferenciada: **límite total**, **freezado** y **disponible**, de modo que el usuario entienda de dónde sale el número.
 3. **[Alternativo]** El disponible se recalcula y se refresca **inmediatamente después** de crear una simulación de adelanto (`SIM-01.5`) y después de que el core resuelva la operación (`SIM-03`).
 4. **[Alternativo]** Si el disponible llega a cero o queda por debajo de un umbral configurable, se muestra un indicador de alerta.
 5. **[Error / validación]** El disponible nunca se muestra negativo: si el freezado supera al límite se muestra cero y se marca la inconsistencia para revisión.
-6. **[Error / validación]** Si la API no devuelve el límite freezado, el panel muestra el límite total marcado como «sin descontar operaciones en curso» y **no** presenta ese valor como disponible.
+6. **[Error / validación]** Si la API no devuelve el límite freezado, se muestra el límite total marcado como «sin descontar operaciones en curso» y **no** se presenta ese valor como disponible.
 
 #### Escenarios BDD
 ```gherkin
 Característica: Límite de crédito disponible del EGP
   Antecedentes:
-    Dado que selecciono el EGP "Retail S.A." en el selector de ente
+    Dado que soy aprobador del EGP "Retail S.A."
 
   Escenario: Cálculo del disponible
     Dado que la API informa un límite de crédito de 500.000.000 GS
     Y hay 120.000.000 GS freezados por simulaciones en curso
-    Cuando se muestra el panel del ente
+    Cuando se muestra la información financiera del EGP
     Entonces el límite disponible es 380.000.000 GS
     Y se muestran también el límite total y el importe freezado
 
@@ -1498,7 +1499,7 @@ Característica: Límite de crédito disponible del EGP
 
   Escenario: Sin información de freeze
     Dado que la API no informa el límite freezado
-    Cuando se muestra el panel del ente
+    Cuando se muestra la información financiera del EGP
     Entonces el importe se presenta como límite total sin descontar operaciones en curso
 ```
 
@@ -1508,7 +1509,7 @@ Característica: Límite de crédito disponible del EGP
 
 #### Notas / preguntas abiertas
 - **Gap de POC:** hoy el panel muestra el límite estático del ente; no existe el concepto de freezado. Todo este cálculo es desarrollo nuevo.
-- Definir **cuándo se libera** el freeze: al rechazar el EGP, al vencer el plazo de `RN-C23`, al fallar el core (`RN-C12`) y al eliminar la factura → `SPK-C19`.
+- Definir **cuándo se libera** el freeze: al rechazar el EGP, al vencer el plazo de `RN-C22`, al fallar el core (`RN-C12`) y al eliminar la factura → `SPK-C19`.
 
 #### Chequeo INVEST
 | I | N | V | E | S | T |
@@ -1697,7 +1698,7 @@ Es el corazón del producto: el momento en que el proveedor ve el beneficio conc
 3. **[Feliz]** El ticket de cálculo muestra: factura de origen con EGP y Proveedor, **días a adelantar** con su fecha de referencia, **intereses a descontar** con la TNA aplicada, **comisiones operativas** con su porcentaje, **I.V.A.** con su porcentaje y **Monto Neto a Acreditar** (`MSG-C38`, `RN-C09`).
 4. **[Feliz]** El cálculo se recalcula en vivo al modificar el monto a adelantar.
 5. **[Error / validación]** El monto a adelantar no puede superar el monto de la factura: si se excede, se ajusta al máximo permitido (`RN-C10`).
-6. **[Feliz]** El modal muestra de forma **permanente y visible** la leyenda de que los valores son estimativos (`MSG-C43`, `RN-C25`).
+6. **[Feliz]** El modal muestra de forma **permanente y visible** la leyenda de que los valores son estimativos (`MSG-C43`, `RN-C24`).
 7. **[Feliz]** Al ejecutar el adelanto se pide confirmación con el monto neto estimado y el estado destino (`MSG-C39`); al aceptar, la factura pasa a `Pendiente aprobación EGP`, se cierra el modal, se refresca la grilla y se informa `MSG-C40` (T-06).
 8. **[Feliz]** La solicitud generada corresponde a **un préstamo en una sola cuota**.
 9. **[Alternativo]** La moneda es de solo lectura salvo que el EGP opere en varias monedas, en cuyo caso puede elegirse entre las habilitadas (`MSG-C42`).
@@ -1932,7 +1933,7 @@ Evita el rechazo tardío (después de la aprobación del EGP o ya en el core), q
 > `ESCENARIOS`: -Escenario VALIDACION que el EGP tenga limite suficiente para realizar el adelanto (se grisan/bloquean las facturas que excedan del limite de credito del cEGP)
 
 #### Criterios de aceptación
-1. **[Feliz]** Al abrir la pantalla, el sistema conoce el **límite disponible** del EGP (`CON-07.3`, `RN-C20`).
+1. **[Feliz]** Al abrir la pantalla, el sistema conoce el **límite disponible** del EGP (`CON-07.3`, `RN-C19`).
 2. **[Feliz]** Las facturas cuyo monto **excede** el límite disponible del EGP se muestran **deshabilitadas para la selección** (grisadas) y con un tooltip que explica el motivo (`MSG-C44`).
 3. **[Feliz]** En selección múltiple, la validación se aplica sobre el **acumulado** de la selección: al alcanzar el límite disponible, el resto de las facturas del mismo EGP queda deshabilitado.
 4. **[Feliz]** El modal de simulación muestra el límite disponible del EGP y el importe que la operación consumiría.
@@ -2004,8 +2005,8 @@ Es el control que evita la sobre-utilización de la línea. Sin freeze, varias s
 > `ESCENARIOS`: -Escenario de CONFIRMACIÓN, al crearse una simulación se freeza el limite de credito correspondiente y se descuenta del limite crediticio total del EGP
 
 #### Criterios de aceptación
-1. **[Feliz]** Al confirmarse la ejecución del adelanto (individual o múltiple), el importe de la operación se **freeza** contra la línea del EGP y se descuenta del límite disponible (`RN-C20`).
-2. **[Feliz]** El panel de información del ente refleja el nuevo disponible inmediatamente después de la confirmación (`CON-07.3`).
+1. **[Feliz]** Al confirmarse la ejecución del adelanto (individual o múltiple), el importe de la operación se **freeza** contra la línea del EGP y se descuenta del límite disponible (`RN-C19`).
+2. **[Feliz]** La cabecera de información financiera del EGP refleja el nuevo disponible inmediatamente después de la confirmación (`CON-07.3`).
 3. **[Feliz]** El freeze queda asociado a la solicitud de adelanto y es trazable: importe, moneda, facturas incluidas, usuario, fecha y hora.
 4. **[Alternativo]** Si el EGP **rechaza** la solicitud (con o sin motivo), el importe freezado se **libera** y vuelve al disponible.
 5. **[Alternativo]** Si CORE BANKING devuelve error y la factura vuelve a `Pendiente aprobación EGP` (`RN-C12`), el freeze **se mantiene** hasta que la operación se resuelva o expire.
@@ -2039,7 +2040,7 @@ Característica: Freeze del límite de crédito al confirmar la simulación
 ```
 
 #### Fuera de alcance
-- Reglas de expiración del freeze en el tiempo (se relaciona con `RN-C23` y `SIM-02`).
+- Reglas de expiración del freeze en el tiempo (se relaciona con `RN-C22` y `SIM-02`).
 - Gestión de la línea de crédito en el ABM del ente.
 
 #### Notas / preguntas abiertas
@@ -2223,7 +2224,7 @@ Característica: Rechazo del adelanto por el EGP
 | **Reuso** | El Excel indica `MAGIA-120 / MAGIA-122 Ya desarrollado`: se reutiliza el servicio existente; el trabajo se limita a integrarlo y validar que expone lo necesario. |
 
 #### Objetivo técnico
-Exponer al FE, para un ente identificado por RUC o por id, su **existencia**, su **estado** y sus **monedas habilitadas**, de modo que la carga de facturas pueda validar el EGP y el Proveedor antes de persistir (`RN-C24`) y ofrecer solo las monedas admitidas (`RN-C18`).
+Exponer al FE, para un ente identificado por RUC o por id, su **existencia**, su **estado** y sus **monedas habilitadas**, de modo que la carga de facturas pueda validar el EGP y el Proveedor antes de persistir (`RN-C23`) y ofrecer solo las monedas admitidas (`RN-C17`).
 
 #### Criterios de aceptación
 1. Devuelve, para un ente existente: identificador, tipo (`EGP` / `Proveedor`), RUC, razón social, estado y monedas habilitadas.
@@ -2276,8 +2277,8 @@ Persistir la factura enviada desde el FE (alta individual, masiva o por escaneo)
 
 #### Criterios de aceptación
 1. Recibe: número de factura, EGP, Proveedor, fecha de emisión, fecha de vencimiento, fecha de pago, moneda, monto y estado inicial solicitado.
-2. Valida obligatoriedad y tipos: monto numérico mayor a cero, fechas válidas, moneda dentro de las habilitadas para el EGP (`RN-C18`).
-3. Valida que EGP y Proveedor existan y estén activos (`RN-C24`), apoyándose en `FAC-03`.
+2. Valida obligatoriedad y tipos: monto numérico mayor a cero, fechas válidas, moneda dentro de las habilitadas para el EGP (`RN-C17`).
+3. Valida que EGP y Proveedor existan y estén activos (`RN-C23`), apoyándose en `FAC-03`.
 4. Aplica `RN-C01`: si la fecha de pago está a menos del umbral configurado, persiste la factura en `NO ELEGIBLE` **por encima** del estado solicitado.
 5. Si no se envía fecha de pago, toma la fecha de vencimiento (`RN-C02`).
 6. Normaliza el estado inicial a `Pendiente`, `Habilitada` o `Bloqueada`; cualquier otro valor se persiste como `Pendiente` (`RN-C03`).
@@ -2377,7 +2378,7 @@ Devolver al FE el conjunto de facturas del EGP o del Proveedor según el context
 
 #### Criterios de aceptación
 1. Devuelve por factura: número, EGP, Proveedor, fecha de emisión, fecha de vencimiento, fecha de pago, moneda, monto y estado.
-2. Acepta como filtros: texto de búsqueda (número, EGP o Proveedor), estado, fecha de vencimiento, fecha de pago, agrupación por pestaña (vigentes / no vigentes / no operables) y ente operativo.
+2. Acepta como filtros: texto de búsqueda (número, EGP o Proveedor), estado, fecha de vencimiento, fecha de pago y agrupación por pestaña (vigentes / no vigentes / no operables).
 3. La visibilidad se resuelve en el backend según el ente y el dominio del usuario: un Proveedor **nunca** recibe facturas de otro Proveedor.
 4. Soporta paginación y ordenamiento, con valores por defecto documentados (ver `SPK-C14`).
 5. Devuelve el total de resultados para poder mostrar contadores por pestaña.
@@ -2388,7 +2389,8 @@ Devolver al FE el conjunto de facturas del EGP o del Proveedor según el context
 ```gherkin
 Característica: Consulta de la grilla de facturas
   Escenario: Facturas de un EGP
-    Cuando el FE consulta la grilla con el ente operativo "Retail S.A."
+    Dado un usuario del EGP "Retail S.A."
+    Cuando el FE consulta la grilla
     Entonces recibe únicamente facturas cuyo EGP es "Retail S.A."
 
   Escenario: Filtro por pestaña
@@ -2478,11 +2480,11 @@ Característica: Actualización de factura
 | **Reuso** | El Excel indica `MAGIA-120 / MAGIA-122 Ya desarrollado`: se reutiliza el servicio y se evalúa si ya expone límite freezado, créditos activos y morosidad. |
 
 #### Objetivo técnico
-Proveer la información crediticia que alimenta el panel del ente y las validaciones de límite: límite de crédito, límite freezado, tasas y, para Proveedores, créditos activos y estado de morosidad.
+Proveer la información crediticia que alimenta la cabecera de información financiera y las validaciones de límite: límite de crédito, límite freezado, tasas y, para Proveedores, créditos activos y estado de morosidad.
 
 #### Criterios de aceptación
 1. Para un **EGP** devuelve: RUC, razón social, límite de crédito, **límite freezado**, tasa de interés (TNA), comisión, IVA y monedas habilitadas.
-2. El **límite disponible** se puede calcular como `límite − freezado` (`RN-C20`); el contrato debe exponer los dos valores por separado, no solo el resultado.
+2. El **límite disponible** se puede calcular como `límite − freezado` (`RN-C19`); el contrato debe exponer los dos valores por separado, no solo el resultado.
 3. Para un **Proveedor** devuelve: RUC, razón social, **créditos activos** (cantidad e importe) y **estado de morosidad**.
 4. Indica la moneda en la que están expresados el límite y el freezado (ver `SPK-C17`).
 5. Diferencia «sin información disponible» de «valor cero»: el FE debe poder mostrar `—` en lugar de un cero engañoso.
@@ -2736,10 +2738,10 @@ Devolver el cálculo financiero del adelanto (intereses, comisiones, IVA y neto 
 
 #### Criterios de aceptación
 1. Recibe la o las facturas a adelantar y el monto a adelantar, y devuelve: días a adelantar, tasa aplicada, intereses, comisión, IVA, **monto neto a acreditar** y la moneda de la operación (`RN-C09`).
-2. Devuelve además el **límite de crédito actualizado** del EGP: total, freezado y disponible (`RN-C20`), para alimentar `CON-07.3` y `SIM-01.4`.
+2. Devuelve además el **límite de crédito actualizado** del EGP: total, freezado y disponible (`RN-C19`), para alimentar `CON-07.3` y `SIM-01.4`.
 3. En simulación múltiple devuelve el cálculo agregado y el **plan de cuotas** cuando las fechas de pago difieren (`SIM-01.3`).
 4. Las tasas provienen de la configuración del EGP; el cálculo **no** se resuelve en el FE.
-5. Valida el **límite de tiempo** entre la aprobación del EGP y la solicitud del adelanto (`RN-C23`): si se superaron los *n* días configurados, devuelve el error de expiración y el FE muestra `MSG-C45`.
+5. Valida el **límite de tiempo** entre la aprobación del EGP y la solicitud del adelanto (`RN-C22`): si se superaron los *n* días configurados, devuelve el error de expiración y el FE muestra `MSG-C45`.
 6. Ante error de cálculo devuelve un código de negocio interpretable por el FE y **no** un neto parcial o en cero.
 7. Es una operación de solo lectura: no persiste nada ni cambia estados.
 8. El número de días configurable de la validación de expiración es un parámetro, no una constante.
@@ -2770,7 +2772,7 @@ Característica: Cálculo de la simulación de adelanto
 |-------------|----------------|--------|
 | 400 | `SIMULACION_PARAMETROS_INVALIDOS` | Falta la factura o el monto no es válido |
 | 409 | `FACTURA_ESTADO_INVALIDO` | La factura no está en un estado simulable |
-| 409 | `ADELANTO_EXPIRADO` | Se superó el plazo entre la aprobación del EGP y la solicitud (`RN-C23`) |
+| 409 | `ADELANTO_EXPIRADO` | Se superó el plazo entre la aprobación del EGP y la solicitud (`RN-C22`) |
 | 422 | `CONFIGURACION_TASAS_INCOMPLETA` | El EGP no tiene tasas configuradas |
 | 424 | `LIMITE_NO_DISPONIBLE` | No se pudo obtener el límite crediticio del EGP |
 
@@ -2791,10 +2793,10 @@ Crear la solicitud de adelanto, enviarla al CORE, mantener la relación cuenta p
 1. Crea la solicitud de adelanto con las facturas que la integran y devuelve su identificador y el nuevo estado de cada factura (`Pendiente aprobación EGP`).
 2. **Escenario OK:** envía la solicitud al CORE y persiste la **relación cuenta préstamo ↔ facturas**; en el core queda registrado el número de cada factura que compone el préstamo.
 3. **Escenario ERROR:** si la creación falla, **no** se envía nada al CORE y ninguna factura cambia de estado.
-4. **Validación de segregación de funciones** (`RN-C21`): rechaza la solicitud cuando el usuario que la genera es el mismo que cargó la factura, devolviendo el código correspondiente para que el FE muestre `MSG-C46`.
-5. **Validación de corte horario** (`RN-C22`): rechaza la solicitud fuera del horario permitido (antes de las 17 hs), devolviendo el código correspondiente para `MSG-C47`. La hora de corte es configurable.
+4. **Validación de segregación de funciones** (`RN-C20`): rechaza la solicitud cuando el usuario que la genera es el mismo que cargó la factura, devolviendo el código correspondiente para que el FE muestre `MSG-C46`.
+5. **Validación de corte horario** (`RN-C21`): rechaza la solicitud fuera del horario permitido (antes de las 17 hs), devolviendo el código correspondiente para `MSG-C47`. La hora de corte es configurable.
 6. **Reversión automática:** ante respuesta de error del servicio del core, revierte la operación completa y deja las facturas en su estado anterior, sin estados intermedios inconsistentes (`RN-C12`).
-7. **Re-cálculo y freeze de límite:** al crearse la solicitud, freeza el importe correspondiente contra la línea del EGP y recalcula el disponible (`SIM-01.5`, `RN-C20`). El freeze y la creación de la solicitud son **atómicos**.
+7. **Re-cálculo y freeze de límite:** al crearse la solicitud, freeza el importe correspondiente contra la línea del EGP y recalcula el disponible (`SIM-01.5`, `RN-C19`). El freeze y la creación de la solicitud son **atómicos**.
 8. Si el límite disponible no alcanza al momento de la creación, rechaza la operación y no freeza nada.
 9. Soporta operaciones **de una o de varias cuotas** según el plan recibido (`SIM-01.3`).
 10. Registra en auditoría usuario, fecha, hora, facturas, importes, plan de cuotas y resultado.
@@ -2839,10 +2841,10 @@ Característica: Generación del adelanto de factura
 | Código HTTP | Código negocio | Cuándo |
 |-------------|----------------|--------|
 | 400 | `ADELANTO_PARAMETROS_INVALIDOS` | Faltan facturas, monto o plan de cuotas inválido |
-| 403 | `SEGREGACION_FUNCIONES` | El solicitante es quien cargó la factura (`RN-C21`) |
-| 409 | `FUERA_DE_HORARIO` | Solicitud posterior a la hora de corte (`RN-C22`) |
+| 403 | `SEGREGACION_FUNCIONES` | El solicitante es quien cargó la factura (`RN-C20`) |
+| 409 | `FUERA_DE_HORARIO` | Solicitud posterior a la hora de corte (`RN-C21`) |
 | 409 | `FACTURA_ESTADO_INVALIDO` | Alguna factura no está en `Habilitada` |
-| 409 | `LIMITE_INSUFICIENTE` | El disponible del EGP no alcanza (`RN-C20`) |
+| 409 | `LIMITE_INSUFICIENTE` | El disponible del EGP no alcanza (`RN-C19`) |
 | 422 | `PLAN_CUOTAS_NO_SOPORTADO` | La cantidad de cuotas excede lo admitido por el core |
 | 502 | `CORE_ERROR` | El core respondió con error; se ejecuta la reversión automática |
 | 503 | `SERVICIO_NO_DISPONIBLE` | Error de dependencia |
@@ -3004,7 +3006,7 @@ Se documentan tal como aparecen en la planilla, sin corregirlas en la fuente.
 | `FAC-02.2` | 4 | HU-FE | `POST /cargarFactura` (lote) | Modal de carga → **Cargar desde archivo** → modal «Resultado de carga masiva» |
 | `FAC-02.3` | 4 | HU-FE | `POST /cargarFactura` | Modal de carga → acción de escaneo → overlay «Escaneando documento...» |
 | `FAC-03` | 5 | HT | `GET /obtenerInfoEnte` | — (reuso `MAGIA-120 / MAGIA-122`) |
-| `FAC-04` | 6 | HU-FE | `GET /obtenerInfoEnte` | Modal de carga → campo **Moneda**; panel del ente (badges de monedas) |
+| `FAC-04` | 6 | HU-FE | `GET /obtenerInfoEnte` | Modal de carga → campo **Moneda** |
 | `FAC-05a` | 7 | HT | `POST /cargarFactura` | — |
 | `FAC-05b` | 8 | HT | `POST /notificacionNuevaFactura` | — |
 | `CON-01.1` | 9 | HU-FE | `GET /grillaFacturas` | Tabla principal de Confirming |
@@ -3016,9 +3018,9 @@ Se documentan tal como aparecen en la planilla, sin corregirlas en la fuente.
 | `CON-04` | 13 | HU-FE | `PATCH /actualizarFactura` | Acción **Editar fecha de pago** → modal «Editar fecha de pago» |
 | `CON-05` | 14 | HU-FE | `GET /simularAdelantoFactura` | Acción **Aprobar EGP** → modal «Aprobación EGP» |
 | `CON-06` | 15 | HT | `PATCH /actualizarFactura` | — |
-| `CON-07.1` | 16 | HU-FE | `GET /obtenerInfoEnte` | Panel **Ente seleccionado** (EGP) |
-| `CON-07.2` | 16 | HU-FE | `GET /obtenerInfoEnte` | Panel **Ente seleccionado** (Proveedor) *(riesgo no implementado)* |
-| `CON-07.3` | 16 | HU-FE | `GET /obtenerInfoEnte` | Panel **Ente seleccionado** → Límite Crediticio *(cálculo no implementado)* |
+| `CON-07.1` | 16 | HU-FE | `GET /obtenerInfoEnte` | Cabecera de información del ente (EGP) |
+| `CON-07.2` | 16 | HU-FE | `GET /obtenerInfoEnte` | Cabecera de información del ente (Proveedor) *(riesgo no implementado)* |
+| `CON-07.3` | 16 | HU-FE | `GET /obtenerInfoEnte` | Cabecera de información del ente → Límite Crediticio *(cálculo no implementado)* |
 | `CON-08` | 17 | HT | `GET /obtenerInfoEnte` | — (reuso `MAGIA-120 / MAGIA-122`) |
 | `CON-09.1` | 18 | HT | Motor de estados | Transversal a toda la pantalla |
 | `CON-09.2` | 18 | HT | Proceso programado | Pestaña **Facturas No Vigentes** *(no implementado)* |
