@@ -2192,6 +2192,11 @@ textarea.input-text {
     line-height: 1.4;
     margin: 0;
 }
+.field-optional-hint {
+    font-weight: 400;
+    color: var(--text-muted);
+    font-size: 12px;
+}
 .bulk-upload-panel-actions {
     display: flex;
     gap: 10px;

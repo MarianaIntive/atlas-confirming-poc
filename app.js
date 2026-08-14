@@ -39,27 +39,28 @@ let currentInvoiceViewTab = INVOICE_VIEW_TABS.VIGENTES;
 
 // Mock: al menos 2 facturas por cada estado de la máquina
 let invoices = [
-    { id: '001-001-0001001', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-01', vto: '2026-07-01', moneda: 'GS', monto: 12000000, estado: INVOICE_STATES.PENDIENTE },
-    { id: '001-002-0001002', egp: 'Tigo Paraguay', prov: 'Logistica Integral', emision: '2026-05-03', vto: '2026-07-03', moneda: 'GS', monto: 5400000, estado: INVOICE_STATES.PENDIENTE },
-    { id: '001-001-0002001', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-01', vto: '2026-06-30', moneda: 'GS', monto: 15000000, estado: INVOICE_STATES.HABILITADA },
-    { id: '001-001-0002002', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-05', vto: '2026-07-05', moneda: 'GS', monto: 8800000, estado: INVOICE_STATES.HABILITADA },
-    { id: '001-001-0003001', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-02', vto: '2026-07-02', moneda: 'USD', monto: 2500, estado: INVOICE_STATES.BLOQUEADA },
-    { id: '001-003-0003002', egp: 'Cervepar', prov: 'Agencia Creativa', emision: '2026-04-20', vto: '2026-06-20', moneda: 'USD', monto: 1800, estado: INVOICE_STATES.BLOQUEADA },
-    { id: '001-001-0004001', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-08', vto: '2026-07-08', moneda: 'GS', monto: 9800000, estado: INVOICE_STATES.PENDIENTE_APROBACION_EGP },
-    { id: '001-003-0004002', egp: 'Cervepar', prov: 'Servicios IT', emision: '2026-05-09', vto: '2026-07-09', moneda: 'GS', monto: 11200000, estado: INVOICE_STATES.PENDIENTE_APROBACION_EGP },
-    { id: '001-002-0005001', egp: 'Tigo Paraguay', prov: 'Servicios IT', emision: '2026-04-25', vto: '2026-06-25', moneda: 'GS', monto: 22000000, estado: INVOICE_STATES.PENDIENTE_DESEMBOLSO },
-    { id: '001-002-0005002', egp: 'Tigo Paraguay', prov: 'Logistica Integral', emision: '2026-04-28', vto: '2026-06-28', moneda: 'GS', monto: 7600000, estado: INVOICE_STATES.PENDIENTE_DESEMBOLSO },
-    { id: '001-001-0006001', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-10', vto: '2026-07-10', moneda: 'GS', monto: 6500000, estado: INVOICE_STATES.PENDIENTE_DESEMBOLSO },
-    { id: '001-003-0006002', egp: 'Cervepar', prov: 'Agencia Creativa', emision: '2026-05-11', vto: '2026-07-11', moneda: 'USD', monto: 4200, estado: INVOICE_STATES.PENDIENTE_DESEMBOLSO },
-    { id: '001-003-0007001', egp: 'Tigo Paraguay', prov: 'Servicios IT', emision: '2026-04-20', vto: '2026-06-20', moneda: 'GS', monto: 50000000, estado: INVOICE_STATES.FINANCIADA },
-    { id: '001-001-0007002', egp: 'Retail S.A.', prov: 'Logistica Integral', emision: '2026-03-15', vto: '2026-05-15', moneda: 'GS', monto: 9200000, estado: INVOICE_STATES.FINANCIADA },
-    { id: '001-002-0008001', egp: 'Tigo Paraguay', prov: 'Tech Solutions S.A.', emision: '2026-02-15', vto: '2026-03-15', moneda: 'GS', monto: 2100000, estado: INVOICE_STATES.VENCIDA },
-    { id: '001-003-0008002', egp: 'Cervepar', prov: 'Limpieza Total SRL', emision: '2026-01-10', vto: '2026-02-10', moneda: 'GS', monto: 3100000, estado: INVOICE_STATES.VENCIDA },
-    { id: '001-001-0009001', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-18', vto: '2026-07-20', moneda: 'GS', monto: 4500000, estado: INVOICE_STATES.NO_ELEGIBLE },
-    { id: '001-002-0009002', egp: 'Tigo Paraguay', prov: 'Logistica Integral', emision: '2026-05-17', vto: '2026-08-01', moneda: 'GS', monto: 2800000, estado: INVOICE_STATES.NO_ELEGIBLE },
+    { id: '001-001-0001001', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-01', vto: '2026-07-01', moneda: 'GS', monto: 12000000, timbrado: '12345678', estado: INVOICE_STATES.PENDIENTE },
+    { id: '001-002-0001002', egp: 'Tigo Paraguay', prov: 'Logistica Integral', emision: '2026-05-03', vto: '2026-07-03', moneda: 'GS', monto: 5400000, timbrado: '12345679', estado: INVOICE_STATES.PENDIENTE },
+    { id: '001-001-0002001', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-01', vto: '2026-06-30', moneda: 'GS', monto: 15000000, timbrado: '12345680', estado: INVOICE_STATES.HABILITADA },
+    { id: '001-001-0002002', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-05', vto: '2026-07-05', moneda: 'GS', monto: 8800000, timbrado: '12345681', estado: INVOICE_STATES.HABILITADA },
+    { id: '001-001-0003001', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-02', vto: '2026-07-02', moneda: 'USD', monto: 2500, timbrado: '12345682', estado: INVOICE_STATES.BLOQUEADA },
+    { id: '001-003-0003002', egp: 'Cervepar', prov: 'Agencia Creativa', emision: '2026-04-20', vto: '2026-06-20', moneda: 'USD', monto: 1800, timbrado: '12345683', estado: INVOICE_STATES.BLOQUEADA },
+    { id: '001-001-0004001', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-08', vto: '2026-07-08', moneda: 'GS', monto: 9800000, timbrado: '12345684', estado: INVOICE_STATES.PENDIENTE_APROBACION_EGP },
+    { id: '001-003-0004002', egp: 'Cervepar', prov: 'Servicios IT', emision: '2026-05-09', vto: '2026-07-09', moneda: 'GS', monto: 11200000, timbrado: '12345685', estado: INVOICE_STATES.PENDIENTE_APROBACION_EGP },
+    { id: '001-002-0005001', egp: 'Tigo Paraguay', prov: 'Servicios IT', emision: '2026-04-25', vto: '2026-06-25', moneda: 'GS', monto: 22000000, timbrado: '12345686', estado: INVOICE_STATES.PENDIENTE_DESEMBOLSO },
+    { id: '001-002-0005002', egp: 'Tigo Paraguay', prov: 'Logistica Integral', emision: '2026-04-28', vto: '2026-06-28', moneda: 'GS', monto: 7600000, timbrado: '12345687', estado: INVOICE_STATES.PENDIENTE_DESEMBOLSO },
+    { id: '001-001-0006001', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-10', vto: '2026-07-10', moneda: 'GS', monto: 6500000, timbrado: '12345688', estado: INVOICE_STATES.PENDIENTE_DESEMBOLSO },
+    { id: '001-003-0006002', egp: 'Cervepar', prov: 'Agencia Creativa', emision: '2026-05-11', vto: '2026-07-11', moneda: 'USD', monto: 4200, timbrado: '12345689', estado: INVOICE_STATES.PENDIENTE_DESEMBOLSO },
+    { id: '001-003-0007001', egp: 'Tigo Paraguay', prov: 'Servicios IT', emision: '2026-04-20', vto: '2026-06-20', moneda: 'GS', monto: 50000000, timbrado: '12345690', estado: INVOICE_STATES.FINANCIADA },
+    { id: '001-001-0007002', egp: 'Retail S.A.', prov: 'Logistica Integral', emision: '2026-03-15', vto: '2026-05-15', moneda: 'GS', monto: 9200000, timbrado: '12345691', estado: INVOICE_STATES.FINANCIADA },
+    { id: '001-002-0008001', egp: 'Tigo Paraguay', prov: 'Tech Solutions S.A.', emision: '2026-02-15', vto: '2026-03-15', moneda: 'GS', monto: 2100000, timbrado: '12345692', estado: INVOICE_STATES.VENCIDA },
+    { id: '001-003-0008002', egp: 'Cervepar', prov: 'Limpieza Total SRL', emision: '2026-01-10', vto: '2026-02-10', moneda: 'GS', monto: 3100000, timbrado: '12345693', estado: INVOICE_STATES.VENCIDA },
+    { id: '001-001-0009001', egp: 'Retail S.A.', prov: 'Tech Solutions S.A.', emision: '2026-05-18', vto: '2026-07-20', moneda: 'GS', monto: 4500000, timbrado: '12345694', estado: INVOICE_STATES.NO_ELEGIBLE },
+    { id: '001-002-0009002', egp: 'Tigo Paraguay', prov: 'Logistica Integral', emision: '2026-05-17', vto: '2026-08-01', moneda: 'GS', monto: 2800000, timbrado: '12345695', estado: INVOICE_STATES.NO_ELEGIBLE },
 ];
 invoices.forEach(inv => {
     if (!inv.fechaPago) inv.fechaPago = inv.vto;
+    if (!inv.timbrado) inv.timbrado = String(10000000 + (Number(String(inv.id).replace(/\D/g, '').slice(-7)) || 0));
 });
 patchNoElegibleInvoiceMocks();
 
@@ -2604,7 +2605,8 @@ function renderInvoices(filter = 'all', searchQuery = '', filterVto = '', filter
         const matchSearch = !searchQuery ||
             inv.id.includes(searchQuery) ||
             inv.egp.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            inv.prov.toLowerCase().includes(searchQuery.toLowerCase());
+            inv.prov.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            String(inv.timbrado || '').includes(searchQuery);
         const matchEnte = invoiceMatchesOperatingEntity(inv, ente);
         const matchDates = invoiceMatchesDateFilters(inv, vtoIso, fpIso);
         return matchTab && matchStatus && matchSearch && matchEnte && matchDates;
@@ -2613,7 +2615,7 @@ function renderInvoices(filter = 'all', searchQuery = '', filterVto = '', filter
     pruneSelectionsToExistingInvoices();
 
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11"><div class="table-empty">No se encontraron facturas con los filtros aplicados.</div></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="13"><div class="table-empty">No se encontraron facturas con los filtros aplicados.</div></td></tr>`;
         updateInvoiceSelectionUI(filtered);
         return;
     }
@@ -2683,8 +2685,10 @@ function renderInvoices(filter = 'all', searchQuery = '', filterVto = '', filter
             <td>${inv.prov}</td>
             <td>${formatDateDDMMYYYY(inv.emision)}</td>
             <td>${formatDateDDMMYYYY(inv.vto)}</td>
-            <td>${formatDateDDMMYYYY(getInvoiceFechaPago(inv))}</td>
+            <td>${inv.moneda || '—'}</td>
             <td style="font-weight: 600;">${formatCurrency(inv.monto, inv.moneda)}</td>
+            <td>${formatDateDDMMYYYY(getInvoiceFechaPago(inv))}</td>
+            <td>${inv.timbrado || '—'}</td>
             <td><span class="status-badge ${estadoToBadgeClass(inv.estado)}">${inv.estado}</span></td>
             <td class="col-inv-delete">${deleteInvoiceBtn}</td>
             <td class="action-btns">${actionButtons}</td>
@@ -2989,6 +2993,7 @@ function simulateScan() {
 
         document.getElementById('ni-moneda').value = 'GS';
         document.getElementById('ni-monto').value = Math.floor(10000000 + Math.random() * 50000000);
+        document.getElementById('ni-timbrado').value = String(10000000 + Math.floor(Math.random() * 89999999));
 
         overlay.classList.add('hidden');
         showCustomAlert('Factura leída correctamente desde código QR.', 'Éxito');
@@ -3009,7 +3014,7 @@ function syncNewInvoiceFechaPagoFromVto() {
 
 // Nueva Factura
 function submitNewInvoice() {
-    const nro = document.getElementById('ni-nro').value;
+    const nro = document.getElementById('ni-nro').value.trim();
     const egp = document.getElementById('ni-egp').value;
     const prov = document.getElementById('ni-prov').value;
     const emision = readDateInputValue('ni-emision');
@@ -3017,15 +3022,16 @@ function submitNewInvoice() {
     const fechaPago = readDateInputValue('ni-fecha-pago') || vto;
     const moneda = document.getElementById('ni-moneda').value;
     const monto = parseFloat(document.getElementById('ni-monto').value);
+    const timbrado = document.getElementById('ni-timbrado').value.trim();
     const estadoSolicitado = document.getElementById('ni-estado').value;
 
-    if (!nro || !emision || !vto || !fechaPago || !monto) {
-        showCustomAlert("Por favor complete todos los campos obligatorios.");
+    if (!nro || !egp || !prov || !emision || !vto || !moneda || !monto || !timbrado) {
+        showCustomAlert('Complete los campos obligatorios: Nro. Factura, Empresa (EGP), Proveedor, Fecha emisión, Fecha vencimiento, Moneda, Monto y Timbrado.');
         return;
     }
 
     const estado = resolveInitialInvoiceState(estadoSolicitado, fechaPago);
-    invoices.unshift({ id: nro, egp, prov, emision, vto, fechaPago, moneda, monto, estado });
+    invoices.unshift({ id: nro, egp, prov, emision, vto, fechaPago, moneda, monto, timbrado, estado });
 
     closeModal('new-invoice-modal');
     document.getElementById('new-invoice-form').reset();
@@ -3775,10 +3781,10 @@ const BULK_INVOICE_HEADERS = [
     'Proveedor',
     'Fecha emisión',
     'Fecha vencimiento',
-    'Fecha de pago',
     'Moneda',
     'Monto',
-    'Estado inicial'
+    'Fecha Pago',
+    'Timbrado'
 ];
 
 // Genera y descarga un .xlsx con la fila de cabeceras estandarizadas para que
@@ -3794,16 +3800,16 @@ function downloadInvoiceTemplate() {
         'Tech Solutions S.A.',
         '2026-05-01',
         '2026-06-30',
-        '2026-06-30',
         'GS',
-        15000000,
-        'Pendiente'
+        1000000,
+        '2026-06-30',
+        '12345678'
     ];
     const ws = XLSX.utils.aoa_to_sheet([BULK_INVOICE_HEADERS, sampleRow]);
     // Ancho de columnas legible
     ws['!cols'] = [
         { wch: 20 }, { wch: 22 }, { wch: 22 }, { wch: 16 },
-        { wch: 18 }, { wch: 16 }, { wch: 10 }, { wch: 16 }, { wch: 18 }
+        { wch: 18 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 14 }
     ];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Facturas');
@@ -3867,7 +3873,7 @@ function processBulkInvoiceRows(rows) {
         const row = normalizeBulkRow(raw);
         const rowLabel = row.id || `(fila ${idx + 2})`;
 
-        const required = ['id', 'egp', 'prov', 'emision', 'vto', 'moneda', 'monto'];
+        const required = ['id', 'egp', 'prov', 'emision', 'vto', 'moneda', 'monto', 'timbrado'];
         const missing = required.some(k => row[k] === '' || row[k] == null);
         if (missing || !Number.isFinite(row.monto) || row.monto <= 0) {
             failedIncomplete.push(rowLabel);
@@ -3888,7 +3894,7 @@ function processBulkInvoiceRows(rows) {
         }
 
         const fechaPago = row.fechaPago || row.vto;
-        const estado = resolveInitialInvoiceState(row.estado, fechaPago);
+        const estado = resolveInitialInvoiceState(row.estado || INVOICE_STATES.PENDIENTE, fechaPago);
         invoices.unshift({
             id: row.id,
             egp: row.egp,
@@ -3898,6 +3904,7 @@ function processBulkInvoiceRows(rows) {
             fechaPago,
             moneda: row.moneda,
             monto: row.monto,
+            timbrado: row.timbrado,
             estado
         });
         loaded.push(row.id);
@@ -3927,18 +3934,20 @@ function normalizeBulkRow(raw) {
     const prov = String(get('Proveedor') || '').trim();
     const emision = parseBulkDate(get('Fecha emisión', 'Fecha emision', 'Emisión', 'Emision'));
     const vto = parseBulkDate(get('Fecha vencimiento', 'Vencimiento'));
-    let fechaPago = parseBulkDate(get('Fecha de pago', 'Fecha pago', 'Fecha Pago'));
-    if (!fechaPago) fechaPago = vto;
+    // Fecha Pago es opcional: si falta se usa vencimiento al crear
+    let fechaPago = parseBulkDate(get('Fecha Pago', 'Fecha de pago', 'Fecha pago'));
+    if (!fechaPago) fechaPago = '';
     let moneda = String(get('Moneda') || '').trim().toUpperCase();
     if (moneda === 'GUARANIES' || moneda === 'GUARANÍES' || moneda === 'PYG') moneda = 'GS';
     if (moneda === 'DOLAR' || moneda === 'DÓLAR' || moneda === 'DOLARES' || moneda === 'DÓLARES') moneda = 'USD';
     const montoRaw = get('Monto');
     const monto = parseBulkNumber(montoRaw);
+    const timbrado = String(get('Timbrado') || '').trim();
 
     let estado = String(get('Estado inicial', 'Estado') || '').trim();
     estado = normalizeBulkEstado(estado);
 
-    return { id, egp, prov, emision, vto, fechaPago, moneda, monto, estado };
+    return { id, egp, prov, emision, vto, fechaPago, moneda, monto, timbrado, estado };
 }
 
 function normalizeKey(s) {
@@ -4061,6 +4070,7 @@ function showBulkUploadResult(result) {
         sections.push(`
             <div class="bulk-result-section bulk-result-section--err">
                 <p class="bulk-result-section-title"><i class="ph ph-warning-circle"></i> No cargadas — información incompleta (${result.failedIncomplete.length})</p>
+                <p class="abm-panel-caption">Obligatorios: Nro. Factura, Empresa (EGP), Proveedor, Fecha emisión, Fecha vencimiento, Moneda, Monto y Timbrado. Fecha Pago es opcional.</p>
                 <ul class="bulk-result-list bulk-result-list--scroll">${items}</ul>
             </div>
         `);

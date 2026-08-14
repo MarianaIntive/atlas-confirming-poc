@@ -676,12 +676,14 @@
                                         </span>
                                     </th>
                                     <th>Nro. Factura</th>
-                                    <th>EGP (Empresa)</th>
+                                    <th>Empresa (EGP)</th>
                                     <th>Proveedor</th>
-                                    <th>Emisión</th>
-                                    <th>Vencimiento</th>
-                                    <th>Fecha de Pago</th>
+                                    <th>Fecha emisión</th>
+                                    <th>Fecha vencimiento</th>
+                                    <th>Moneda</th>
                                     <th>Monto</th>
+                                    <th>Fecha Pago</th>
+                                    <th>Timbrado</th>
                                     <th>Estado</th>
                                     <th class="col-inv-delete" scope="col"><span class="sr-only">Eliminar factura</span></th>
                                     <th>Acciones</th>
@@ -1072,7 +1074,7 @@
                 <div class="bulk-upload-panel">
                     <div class="bulk-upload-panel-header">
                         <p class="form-section-title bulk-upload-panel-title">Carga masiva de facturas</p>
-                        <p class="bulk-upload-panel-hint">Use estos botones para procesar varias facturas a la vez desde un archivo .xls, .xlsx o .csv.</p>
+                        <p class="bulk-upload-panel-hint">Use estos botones para procesar varias facturas a la vez desde un archivo .xls, .xlsx o .csv. Columnas: Nro. Factura, Empresa (EGP), Proveedor, Fecha emisión, Fecha vencimiento, Moneda, Monto, Fecha Pago (opcional) y Timbrado.</p>
                     </div>
                     <div class="bulk-upload-panel-actions">
                         <button type="button" class="btn-secondary bulk-upload-btn" onclick="downloadInvoiceTemplate()">
@@ -1089,12 +1091,12 @@
 
                 <form id="new-invoice-form">
                     <div class="form-group">
-                        <label>Nro. Factura</label>
+                        <label for="ni-nro">Nro. Factura *</label>
                         <input type="text" id="ni-nro" class="input-text" required placeholder="Ej: 001-001-0001234">
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Empresa (EGP)</label>
+                            <label for="ni-egp">Empresa (EGP) *</label>
                             <select id="ni-egp" class="select-input" required>
                                 <option value="Retail S.A.">Retail S.A.</option>
                                 <option value="Tigo Paraguay">Tigo Paraguay</option>
@@ -1102,7 +1104,7 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>Proveedor</label>
+                            <label for="ni-prov">Proveedor *</label>
                             <select id="ni-prov" class="select-input" required>
                                 <option value="Tech Solutions S.A.">Tech Solutions S.A.</option>
                                 <option value="Logistica Integral">Logistica Integral</option>
@@ -1112,36 +1114,40 @@
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Fecha Emisión</label>
+                            <label for="ni-emision">Fecha emisión *</label>
                             <input type="text" id="ni-emision" class="input-text input-date-ddmm" placeholder="dd-mm-yyyy" required autocomplete="off">
                         </div>
                         <div class="form-group">
-                            <label>Fecha Vencimiento</label>
+                            <label for="ni-vto">Fecha vencimiento *</label>
                             <input type="text" id="ni-vto" class="input-text input-date-ddmm" placeholder="dd-mm-yyyy" required autocomplete="off">
                         </div>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Fecha de Pago</label>
-                            <input type="text" id="ni-fecha-pago" class="input-text input-date-ddmm" placeholder="dd-mm-yyyy" required autocomplete="off">
-                            <p class="bulk-upload-panel-hint">Por defecto coincide con el vencimiento. Si queda a menos de 30 días, la factura será NO ELEGIBLE.</p>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Moneda</label>
-                            <select id="ni-moneda" class="select-input">
+                            <label for="ni-moneda">Moneda *</label>
+                            <select id="ni-moneda" class="select-input" required>
                                 <option value="GS">GS (Guaraníes)</option>
                                 <option value="USD">USD (Dólares)</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>Monto</label>
+                            <label for="ni-monto">Monto *</label>
                             <input type="number" id="ni-monto" class="input-text" required>
                         </div>
                     </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="ni-fecha-pago">Fecha Pago <span class="field-optional-hint">(opcional)</span></label>
+                            <input type="text" id="ni-fecha-pago" class="input-text input-date-ddmm" placeholder="dd-mm-yyyy" autocomplete="off">
+                            <p class="bulk-upload-panel-hint">Si se omite, se usa la fecha de vencimiento. Si queda a menos de 30 días, la factura será NO ELEGIBLE.</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="ni-timbrado">Timbrado *</label>
+                            <input type="text" id="ni-timbrado" class="input-text" required placeholder="Ej: 12345678">
+                        </div>
+                    </div>
                     <div class="form-group">
-                        <label>Estado Inicial</label>
+                        <label for="ni-estado">Estado Inicial</label>
                         <select id="ni-estado" class="select-input">
                             <option value="Pendiente" selected>Pendiente</option>
                             <option value="Habilitada">Habilitada</option>

@@ -1,6 +1,6 @@
 # Documentación Técnica: Portal de Confirming Banco Atlas (POC)
 
-**Versión documento / POC:** 2.11.3 (`v2.11.3`)  
+**Versión documento / POC:** 2.11.4 (`v2.11.4`)  
 **Estado:** Proof of Concept — iteración activa  
 **Última actualización:** 19 de Mayo, 2026  
 **Versión anterior del documento:** 1.0.0
@@ -287,6 +287,12 @@ Sin cambio sustancial respecto a 1.0.0; ampliar con:
 ---
 
 ## 12. Changelog
+
+### v2.11.4 — 2026-08-14
+
+- **Confirming — columnas de factura:** grilla, carga individual, template Excel y carga masiva alineados a: Nro. Factura, Empresa (EGP), Proveedor, Fecha emisión, Fecha vencimiento, Moneda, Monto, Fecha Pago (opcional) y Timbrado (obligatorio).
+- **Timbrado:** campo obligatorio en alta individual y masiva; visible en la grilla.
+- **Fecha Pago:** deja de ser obligatoria en carga; si se omite se usa la fecha de vencimiento.
 
 ### v2.11.3 — 2026-08-10
 
